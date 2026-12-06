@@ -2,8 +2,14 @@
   {
     "id": "variables",
     "titulo": "Variables y tipos",
+    "tituloEn": "Variables and types",
     "curso": "javascript-moderno",
     "etiquetas": [
+      "javascript",
+      "let",
+      "const"
+    ],
+    "etiquetasEn": [
       "javascript",
       "let",
       "const"
@@ -11,13 +17,20 @@
     "conexiones": [
       "funciones"
     ],
-    "archivo": "conocimiento/variables.md"
+    "archivo": "conocimiento/variables.md",
+    "archivoEn": "conocimiento/en/variables.md"
   },
   {
     "id": "funciones",
     "titulo": "Funciones",
+    "tituloEn": "Functions",
     "curso": "javascript-moderno",
     "etiquetas": [
+      "javascript",
+      "arrow functions",
+      "scope"
+    ],
+    "etiquetasEn": [
       "javascript",
       "arrow functions",
       "scope"
@@ -26,13 +39,21 @@
       "arrays-objetos",
       "promesas"
     ],
-    "archivo": "conocimiento/funciones.md"
+    "archivo": "conocimiento/funciones.md",
+    "archivoEn": "conocimiento/en/funciones.md"
   },
   {
     "id": "arrays-objetos",
     "titulo": "Arrays y objetos",
+    "tituloEn": "Arrays and objects",
     "curso": "javascript-moderno",
     "etiquetas": [
+      "javascript",
+      "map",
+      "filter",
+      "destructuring"
+    ],
+    "etiquetasEn": [
       "javascript",
       "map",
       "filter",
@@ -41,70 +62,103 @@
     "conexiones": [
       "json"
     ],
-    "archivo": "conocimiento/arrays-objetos.md"
+    "archivo": "conocimiento/arrays-objetos.md",
+    "archivoEn": "conocimiento/en/arrays-objetos.md"
   },
   {
     "id": "json",
     "titulo": "JSON",
+    "tituloEn": "JSON",
     "curso": "javascript-moderno",
     "etiquetas": [
       "datos",
       "api"
     ],
+    "etiquetasEn": [
+      "data",
+      "api"
+    ],
     "conexiones": [],
-    "archivo": "conocimiento/json.md"
+    "archivo": "conocimiento/json.md",
+    "archivoEn": "conocimiento/en/json.md"
   },
   {
     "id": "dom",
     "titulo": "DOM y eventos",
+    "tituloEn": "DOM and events",
     "curso": "javascript-moderno",
     "etiquetas": [
       "javascript",
       "navegador",
       "eventos"
     ],
+    "etiquetasEn": [
+      "javascript",
+      "browser",
+      "events"
+    ],
     "conexiones": [
       "funciones",
       "html"
     ],
-    "archivo": "conocimiento/dom.md"
+    "archivo": "conocimiento/dom.md",
+    "archivoEn": "conocimiento/en/dom.md"
   },
   {
     "id": "promesas",
     "titulo": "Promesas y async/await",
+    "tituloEn": "Promises and async/await",
     "curso": "javascript-moderno",
     "etiquetas": [
       "javascript",
       "asincronía",
       "fetch"
     ],
+    "etiquetasEn": [
+      "javascript",
+      "async",
+      "fetch"
+    ],
     "conexiones": [
       "json"
     ],
-    "archivo": "conocimiento/promesas.md"
+    "archivo": "conocimiento/promesas.md",
+    "archivoEn": "conocimiento/en/promesas.md"
   },
   {
     "id": "html",
     "titulo": "HTML semántico",
+    "tituloEn": "Semantic HTML",
     "curso": "html-css-desde-cero",
     "etiquetas": [
       "html",
       "accesibilidad"
     ],
+    "etiquetasEn": [
+      "html",
+      "accessibility"
+    ],
     "conexiones": [
       "flexbox"
     ],
-    "archivo": "conocimiento/html.md"
+    "archivo": "conocimiento/html.md",
+    "archivoEn": "conocimiento/en/html.md"
   },
   {
     "id": "flexbox",
     "titulo": "Flexbox",
+    "tituloEn": "Flexbox",
     "curso": "html-css-desde-cero",
     "etiquetas": [
       "css",
       "layout"
     ],
+    "etiquetasEn": [
+      "css",
+      "layout"
+    ],
     "conexiones": [],
-    "archivo": "conocimiento/flexbox.md"
+    "archivo": "conocimiento/flexbox.md",
+    "archivoEn": "conocimiento/en/flexbox.md"
   }
 ]

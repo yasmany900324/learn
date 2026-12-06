@@ -11,12 +11,12 @@ if (!curso) {
 }
 
 function iniciar(curso) {
-  document.title = curso.titulo;
-  document.getElementById("titulo").textContent = curso.titulo;
-  document.getElementById("meta").textContent = [curso.instructor, curso.categoria]
+  document.title = traducido(curso, "titulo");
+  document.getElementById("titulo").textContent = traducido(curso, "titulo");
+  document.getElementById("meta").textContent = [curso.instructor, traducido(curso, "categoria")]
     .filter(Boolean)
     .join(" · ");
-  document.getElementById("descripcion").textContent = curso.descripcion || "";
+  document.getElementById("descripcion").textContent = traducido(curso, "descripcion") || "";
 
   document.getElementById("editar-curso").href = `editor.html#curso=${encodeURIComponent(curso.id)}`;
 
@@ -50,7 +50,7 @@ function iniciar(curso) {
       guardarHechas(curso.id, hechas);
       actualizarProgreso();
     });
-    label.append(check, crear("span", "", nombre));
+    label.append(check, crear("span", "", (IDIOMA === "en" && curso.seccionesEn?.[i]) || nombre));
     li.append(label);
     lista.append(li);
   });

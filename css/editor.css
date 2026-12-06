@@ -67,6 +67,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 fieldset { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px 14px; }
 legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
+.version-en { display: flex; flex-direction: column; gap: 14px; background: var(--primario-claro); border-color: transparent; }
+.version-en .ayuda { margin: 0; }
 .chips-check { display: flex; flex-wrap: wrap; gap: 8px; color: var(--suave); font-size: 0.9rem; }
 .chips-check label {
   flex-direction: row;

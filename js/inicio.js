@@ -11,7 +11,7 @@ let estadoFiltro = "";
 
 // Rellena el selector de categorías con las que existan.
 [...new Set(CURSOS.map((c) => c.categoria).filter(Boolean))].sort().forEach((cat) => {
-  const op = crear("option", "", cat);
+  const op = crear("option", "", traducido(CURSOS.find((c) => c.categoria === cat), "categoria"));
   op.value = cat;
   selectCategoria.append(op);
 });
@@ -40,7 +40,7 @@ function tarjeta(curso) {
 
   const top = crear("div", "tarjeta-top");
   top.append(
-    crear("span", "categoria", curso.categoria || traducir("inicio.general")),
+    crear("span", "categoria", traducido(curso, "categoria") || traducir("inicio.general")),
     crear("span", `estado estado-${estado}`, ETIQUETAS_ESTADO[estado])
   );
 
@@ -51,9 +51,9 @@ function tarjeta(curso) {
 
   a.append(
     top,
-    crear("h2", "", curso.titulo),
+    crear("h2", "", traducido(curso, "titulo")),
     crear("p", "instructor", curso.instructor || ""),
-    crear("p", "descripcion", curso.descripcion || ""),
+    crear("p", "descripcion", traducido(curso, "descripcion") || ""),
     barra,
     crear("p", "progreso-texto", traducir("inicio.progreso", { n: progreso }))
   );
@@ -67,7 +67,7 @@ function pintar() {
   const lista = CURSOS.filter((c) => {
     const coincideTexto =
       !texto ||
-      [c.titulo, c.instructor, c.descripcion, c.categoria]
+      [c.titulo, c.tituloEn, c.instructor, c.descripcion, c.descripcionEn, c.categoria, c.categoriaEn]
         .join(" ")
         .toLowerCase()
         .includes(texto);

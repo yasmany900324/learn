@@ -59,7 +59,7 @@ nodos.forEach((n) => {
   g.setAttribute("class", "nodo");
   g.setAttribute("tabindex", "0");
   g.setAttribute("role", "button");
-  g.setAttribute("aria-label", n.tema.titulo);
+  g.setAttribute("aria-label", traducido(n.tema, "titulo"));
 
   const c = document.createElementNS(NS, "circle");
   c.setAttribute("r", n.r);
@@ -67,7 +67,7 @@ nodos.forEach((n) => {
   c.setAttribute("filter", "url(#brillo)");
 
   const txt = document.createElementNS(NS, "text");
-  txt.textContent = n.tema.titulo;
+  txt.textContent = traducido(n.tema, "titulo");
   txt.setAttribute("y", n.r + 18);
 
   g.append(c, txt);
@@ -199,7 +199,7 @@ const leyenda = document.getElementById("leyenda");
 idsCurso.forEach((id, i) => {
   const item = document.createElement("span");
   item.innerHTML = `<i style="background:${PALETA[i % PALETA.length]}"></i>`;
-  item.append(cursoPorId[id]?.titulo || traducir("mapa.otros"));
+  item.append(traducido(cursoPorId[id], "titulo") || traducir("mapa.otros"));
   leyenda.append(item);
 });
 
@@ -207,7 +207,7 @@ document.getElementById("buscar").addEventListener("input", (ev) => {
   const q = ev.target.value.trim().toLowerCase();
   nodos.forEach((n) => {
     const t = n.tema;
-    const texto = [t.titulo, ...(t.etiquetas || []), cursoPorId[t.curso]?.titulo || ""].join(" ").toLowerCase();
+    const texto = [t.titulo, t.tituloEn, ...(t.etiquetas || []), ...(t.etiquetasEn || []), cursoPorId[t.curso]?.titulo, cursoPorId[t.curso]?.tituloEn].join(" ").toLowerCase();
     n.g.classList.toggle("apagado", !!q && !texto.includes(q));
   });
 });
@@ -224,10 +224,10 @@ async function abrirTema(id) {
   history.replaceState(null, "", `#${id}`);
   nodos.forEach((n) => n.g.classList.toggle("seleccionado", n.tema.id === id));
 
-  document.getElementById("panel-curso").textContent = cursoPorId[t.curso]?.titulo || "";
+  document.getElementById("panel-curso").textContent = traducido(cursoPorId[t.curso], "titulo") || "";
   const etiquetas = document.getElementById("panel-etiquetas");
   etiquetas.replaceChildren(
-    ...(t.etiquetas || []).map((e) => Object.assign(document.createElement("span"), { textContent: e }))
+    ...(traducido(t, "etiquetas") || []).map((e) => Object.assign(document.createElement("span"), { textContent: e }))
   );
 
   document.getElementById("editar-tema").href = `editor.html#tema=${encodeURIComponent(id)}`;
@@ -235,28 +235,30 @@ async function abrirTema(id) {
   rel.replaceChildren(
     ...vecinos(id).map((v) => {
       const b = document.createElement("button");
-      b.textContent = temaPorId[v].titulo;
+      b.textContent = traducido(temaPorId[v], "titulo");
       b.addEventListener("click", () => abrirTema(v));
       return b;
     })
   );
 
   const contenido = document.getElementById("panel-contenido");
-  contenido.innerHTML = `<h2>${escapar(t.titulo)}</h2><p class="ayuda">${traducir("mapa.cargando")}</p>`;
+  contenido.innerHTML = `<h2>${escapar(traducido(t, "titulo"))}</h2><p class="ayuda">${traducir("mapa.cargando")}</p>`;
   restaurarPanel();
 
   try {
-    const res = await fetch(t.archivo);
+    // En inglés se usan los apuntes en inglés si existen; si no, los originales.
+    let res = IDIOMA === "en" && t.archivoEn ? await fetch(t.archivoEn).catch(() => null) : null;
+    if (!res?.ok) res = await fetch(t.archivo);
     if (!res.ok) throw new Error(res.status);
     apuntesAbiertos = await res.text();
     if (temaAbierto !== t) return;
     const html = markdownAHtml(apuntesAbiertos);
     // Si el .md empieza con "# Título", se usa ese título en el panel.
-    contenido.innerHTML = /^<h2>/.test(html) ? html : `<h2>${escapar(t.titulo)}</h2>${html}`;
+    contenido.innerHTML = /^<h2>/.test(html) ? html : `<h2>${escapar(traducido(t, "titulo"))}</h2>${html}`;
   } catch {
     apuntesAbiertos = "";
     contenido.innerHTML =
-      `<h2>${escapar(t.titulo)}</h2><p class="ayuda">${traducir("mapa.error-apuntes", { archivo: escapar(t.archivo) })}</p>`;
+      `<h2>${escapar(traducido(t, "titulo"))}</h2><p class="ayuda">${traducir("mapa.error-apuntes", { archivo: escapar(t.archivo) })}</p>`;
   }
 
   document.dispatchEvent(new CustomEvent("tema-abierto", { detail: { tema: t } }));
@@ -275,7 +277,7 @@ function minimizarPanel() {
   if (!temaAbierto) return;
   panel.classList.remove("abierto");
   panel.setAttribute("aria-hidden", "true");
-  document.getElementById("pestana-titulo").textContent = temaAbierto.titulo;
+  document.getElementById("pestana-titulo").textContent = traducido(temaAbierto, "titulo");
   pestana.hidden = false;
 }
 
@@ -299,9 +301,9 @@ document.addEventListener("keydown", (ev) => ev.key === "Escape" && minimizarPan
 window.temaActual = () =>
   temaAbierto && {
     id: temaAbierto.id,
-    titulo: temaAbierto.titulo,
-    curso: cursoPorId[temaAbierto.curso]?.titulo || "",
-    relacionados: vecinos(temaAbierto.id).map((v) => temaPorId[v].titulo),
+    titulo: traducido(temaAbierto, "titulo"),
+    curso: traducido(cursoPorId[temaAbierto.curso], "titulo") || "",
+    relacionados: vecinos(temaAbierto.id).map((v) => traducido(temaPorId[v], "titulo")),
     apuntes: apuntesAbiertos,
   };
 

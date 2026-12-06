@@ -3,27 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ejercicios: JavaScript moderno</title>
+  <title data-i18n-titulo="ejemplo.titulo">Ejercicios: JavaScript moderno</title>
   <link rel="stylesheet" href="../../css/estilos.css" />
 </head>
 <body>
   <header class="cabecera cabecera-curso">
     <div class="contenedor">
-      <a href="../../curso.html?id=javascript-moderno" class="volver">← Volver al curso</a>
-      <h1>Ejercicios: JavaScript moderno</h1>
-      <p class="subtitulo">Aquí van los ejercicios y proyectos de este curso.</p>
+      <div data-selector-idioma></div>
+      <a href="../../curso.html?id=javascript-moderno" class="volver" data-i18n="ejemplo.volver">← Volver al curso</a>
+      <h1 data-i18n="ejemplo.titulo">Ejercicios: JavaScript moderno</h1>
+      <p class="subtitulo" data-i18n="ejemplo.subtitulo">Aquí van los ejercicios y proyectos de este curso.</p>
     </div>
   </header>
   <main class="contenedor">
     <section class="panel">
-      <h2>Ejercicio 1: contador</h2>
-      <p>Un ejemplo pequeño. Crea un archivo .html por ejercicio y enlázalo desde esta página.</p>
+      <h2 data-i18n="ejemplo.ejercicio1">Ejercicio 1: contador</h2>
+      <p data-i18n="ejemplo.ejercicio1-texto">Un ejemplo pequeño. Crea un archivo .html por ejercicio y enlázalo desde esta página.</p>
       <div class="acciones">
-        <button class="boton" id="sumar" style="border:0;cursor:pointer">Sumar</button>
+        <button class="boton" id="sumar" style="border:0;cursor:pointer" data-i18n="ejemplo.sumar">Sumar</button>
         <span id="valor" style="font-size:1.4rem;align-self:center">0</span>
       </div>
     </section>
   </main>
+  <script src="../../js/idioma.js"></script>
   <script>
     let n = 0;
     document.getElementById("sumar").addEventListener("click", () => {

@@ -112,7 +112,7 @@ function pintarLista() {
     ...items.map((it) => {
       const li = document.createElement("li");
       const b = document.createElement("button");
-      b.textContent = it.titulo || it.id;
+      b.textContent = traducido(it, "titulo") || it.id;
       b.classList.toggle("activo", it.id === seleccion);
       b.addEventListener("click", () => confirmarSalida() && abrir(it.id));
       li.append(b);
@@ -189,6 +189,10 @@ function abrirCurso(id) {
   f.carpeta.value = c.carpeta || "";
   f.descripcion.value = c.descripcion || "";
   f.secciones.value = (c.secciones || []).join("\n");
+  f.tituloEn.value = c.tituloEn || "";
+  f.categoriaEn.value = c.categoriaEn || "";
+  f.descripcionEn.value = c.descripcionEn || "";
+  f.seccionesEn.value = (c.seccionesEn || []).join("\n");
   $("eliminar-curso").hidden = !id;
   f.titulo.focus();
 }
@@ -210,7 +214,13 @@ $("form-curso").addEventListener("submit", async (ev) => {
     carpeta: f.carpeta.value.trim(),
     descripcion: f.descripcion.value.trim(),
     secciones: f.secciones.value.split("\n").map((s) => s.trim()).filter(Boolean),
+    // Versión en inglés (los campos vacíos no se guardan)
+    tituloEn: f.tituloEn.value.trim() || undefined,
+    categoriaEn: f.categoriaEn.value.trim() || undefined,
+    descripcionEn: f.descripcionEn.value.trim() || undefined,
+    seccionesEn: f.seccionesEn.value.split("\n").map((s) => s.trim()).filter(Boolean),
   };
+  if (!curso.seccionesEn.length) delete curso.seccionesEn;
   const nuevos = esNuevo ? [...cursos, curso] : cursos.map((c) => (c.id === id ? curso : c));
   await guardar(
     [{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }],
@@ -241,10 +251,12 @@ async function abrirTema(id) {
   f.identificador.value = t.id || "";
   f.identificador.readOnly = !!id;
   f.etiquetas.value = (t.etiquetas || []).join(", ");
+  f.tituloEn.value = t.tituloEn || "";
+  f.etiquetasEn.value = (t.etiquetasEn || []).join(", ");
 
   $("select-curso").replaceChildren(
     Object.assign(document.createElement("option"), { value: "", textContent: traducir("editor.sin-curso") }),
-    ...cursos.map((c) => Object.assign(document.createElement("option"), { value: c.id, textContent: c.titulo }))
+    ...cursos.map((c) => Object.assign(document.createElement("option"), { value: c.id, textContent: traducido(c, "titulo") }))
   );
   f.curso.value = t.curso || "";
 
@@ -259,7 +271,7 @@ async function abrirTema(id) {
       .map((o) => {
         const label = document.createElement("label");
         const check = Object.assign(document.createElement("input"), { type: "checkbox", value: o.id, checked: conectados.has(o.id) });
-        label.append(check, o.titulo);
+        label.append(check, traducido(o, "titulo"));
         return label;
       })
   );
@@ -271,18 +283,26 @@ async function abrirTema(id) {
   $("eliminar-tema").hidden = !id;
   f.apuntes.value = id ? traducir("editor.cargando-apuntes") : "";
   f.apuntes.disabled = !!id;
+  f.apuntesEn.value = id && t.archivoEn ? traducir("editor.cargando-apuntes") : "";
+  f.apuntesEn.disabled = !!id;
   f.titulo.focus();
 
   if (id) {
     try {
-      const texto = await GitHub.leer(t.archivo || `conocimiento/${id}.md`);
+      const [texto, textoEn] = await Promise.all([
+        GitHub.leer(t.archivo || `conocimiento/${id}.md`),
+        t.archivoEn ? GitHub.leer(t.archivoEn) : "",
+      ]);
       if (seleccion !== id) return;
       f.apuntes.value = texto ?? "";
+      f.apuntesEn.value = textoEn ?? "";
     } catch (error) {
       f.apuntes.value = "";
+      f.apuntesEn.value = "";
       estado(traducir("editor.error-apuntes", { detalle: error.message }), "error");
     } finally {
       f.apuntes.disabled = false;
+      f.apuntesEn.disabled = false;
     }
   }
 }
@@ -298,7 +318,7 @@ $("ver-previa").addEventListener("click", () => {
 $("form-tema").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const f = ev.target;
-  if (f.apuntes.disabled) return;
+  if (f.apuntes.disabled || f.apuntesEn.disabled) return;
   const id = f.identificador.value.trim();
   const esNuevo = !seleccion;
   if (esNuevo && temas.some((t) => t.id === id)) return estado(traducir("editor.tema-existe", { id }), "error");
@@ -313,6 +333,18 @@ $("form-tema").addEventListener("submit", async (ev) => {
     conexiones: marcados,
     archivo: anterior?.archivo || `conocimiento/${id}.md`,
   };
+  // Versión en inglés (los campos vacíos no se guardan)
+  const tituloEn = f.tituloEn.value.trim();
+  const etiquetasEn = f.etiquetasEn.value.split(",").map((e) => e.trim()).filter(Boolean);
+  const apuntesEn = f.apuntesEn.value.trim();
+  if (tituloEn) tema.tituloEn = tituloEn;
+  if (etiquetasEn.length) tema.etiquetasEn = etiquetasEn;
+  if (apuntesEn) tema.archivoEn = anterior?.archivoEn || `conocimiento/en/${id}.md`;
+  const cambiosEn = apuntesEn
+    ? [{ ruta: tema.archivoEn, contenido: f.apuntesEn.value.replace(/\s*$/, "\n") }]
+    : anterior?.archivoEn
+    ? [{ ruta: anterior.archivoEn, contenido: null }]
+    : [];
   // Cada conexión queda guardada en un solo lado: se quita de los demás temas.
   let nuevos = temas
     .filter((t) => t.id !== id)
@@ -323,6 +355,7 @@ $("form-tema").addEventListener("submit", async (ev) => {
     [
       { ruta: RUTA_TEMAS, contenido: aJson(nuevos) },
       { ruta: tema.archivo, contenido: f.apuntes.value.replace(/\s*$/, "\n") },
+      ...cambiosEn,
     ],
     `${esNuevo ? "Nuevo tema" : "Editar tema"}: ${tema.titulo}`,
     () => (temas = nuevos),
@@ -341,6 +374,7 @@ $("eliminar-tema").addEventListener("click", async () => {
     [
       { ruta: RUTA_TEMAS, contenido: aJson(nuevos) },
       { ruta: t.archivo || `conocimiento/${t.id}.md`, contenido: null },
+      ...(t.archivoEn ? [{ ruta: t.archivoEn, contenido: null }] : []),
     ],
     `Eliminar tema: ${t.titulo}`,
     () => (temas = nuevos),

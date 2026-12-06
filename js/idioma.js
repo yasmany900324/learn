@@ -140,6 +140,25 @@ const TEXTOS = {
     "editor.campo-curso": "Curso",
     "editor.campo-etiquetas": "Etiquetas",
     "editor.campo-etiquetas-ayuda": "Separadas por comas.",
+    "editor.campo-etiquetas-placeholder": "javascript, dom, eventos",
+    "editor.version-en": "Versión en inglés (opcional)",
+    "editor.version-en-ayuda": "Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.",
+    "editor.campo-titulo-en": "Título en inglés",
+    "editor.campo-categoria-en": "Categoría en inglés",
+    "editor.campo-descripcion-en": "Descripción en inglés",
+    "editor.campo-secciones-en": "Secciones en inglés",
+    "editor.campo-secciones-en-ayuda": "Una por línea, en el mismo orden que en español.",
+    "editor.campo-etiquetas-en": "Etiquetas en inglés",
+    "editor.apuntes-en": "Apuntes en inglés (Markdown)",
+    "editor.campo-carpeta-placeholder": "cursos/mi-curso/",
+
+    // Página de ejercicios de ejemplo
+    "ejemplo.titulo": "Ejercicios: JavaScript moderno",
+    "ejemplo.volver": "← Volver al curso",
+    "ejemplo.subtitulo": "Aquí van los ejercicios y proyectos de este curso.",
+    "ejemplo.ejercicio1": "Ejercicio 1: contador",
+    "ejemplo.ejercicio1-texto": "Un ejemplo pequeño. Crea un archivo .html por ejercicio y enlázalo desde esta página.",
+    "ejemplo.sumar": "Sumar",
     "editor.conectado-con": "Conectado con",
     "editor.apuntes": "Apuntes (Markdown)",
     "editor.ver-previa": "Ver vista previa",
@@ -311,6 +330,25 @@ const TEXTOS = {
     "editor.campo-curso": "Course",
     "editor.campo-etiquetas": "Tags",
     "editor.campo-etiquetas-ayuda": "Separated by commas.",
+    "editor.campo-etiquetas-placeholder": "javascript, dom, events",
+    "editor.version-en": "English version (optional)",
+    "editor.version-en-ayuda": "Shown when the site is in English. Any field left empty falls back to Spanish.",
+    "editor.campo-titulo-en": "Title in English",
+    "editor.campo-categoria-en": "Category in English",
+    "editor.campo-descripcion-en": "Description in English",
+    "editor.campo-secciones-en": "Sections in English",
+    "editor.campo-secciones-en-ayuda": "One per line, in the same order as in Spanish.",
+    "editor.campo-etiquetas-en": "Tags in English",
+    "editor.apuntes-en": "Notes in English (Markdown)",
+    "editor.campo-carpeta-placeholder": "cursos/my-course/",
+
+    // Example exercises page
+    "ejemplo.titulo": "Exercises: Modern JavaScript",
+    "ejemplo.volver": "← Back to the course",
+    "ejemplo.subtitulo": "This is where this course's exercises and projects go.",
+    "ejemplo.ejercicio1": "Exercise 1: counter",
+    "ejemplo.ejercicio1-texto": "A small example. Create one .html file per exercise and link it from this page.",
+    "ejemplo.sumar": "Add",
     "editor.conectado-con": "Connected to",
     "editor.apuntes": "Notes (Markdown)",
     "editor.ver-previa": "Show preview",
@@ -365,6 +403,15 @@ function t(clave, vars = {}) {
 
 // Alias para usar en los demás scripts (ahí "t" suele ser una variable local).
 const traducir = t;
+
+// Contenido (cursos y temas): en inglés usa el campo "...En" si existe, si no el original.
+// Ej.: traducido(tema, "titulo") devuelve tema.tituloEn o tema.titulo.
+function traducido(objeto, campo) {
+  if (!objeto) return undefined;
+  const en = objeto[campo + "En"];
+  const vacio = en == null || en === "" || (Array.isArray(en) && !en.length);
+  return IDIOMA === "en" && !vacio ? en : objeto[campo];
+}
 
 function traducirPagina(raiz = document) {
   document.documentElement.lang = IDIOMA;

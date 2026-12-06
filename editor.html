@@ -76,10 +76,21 @@
             </label>
             <label><span data-i18n="editor.campo-udemy">Enlace a Udemy</span> <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
           </div>
-          <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" /></label>
+          <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" data-i18n-placeholder="editor.campo-carpeta-placeholder" /></label>
           <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
           <label><span data-i18n="editor.campo-secciones">Secciones</span> <textarea name="secciones" rows="7" placeholder="Una sección por línea" data-i18n-placeholder="editor.campo-secciones-placeholder"></textarea>
             <small data-i18n="editor.campo-secciones-ayuda">Una por línea.</small></label>
+          <fieldset class="version-en">
+            <legend data-i18n="editor.version-en">Versión en inglés (opcional)</legend>
+            <p class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</p>
+            <div class="dos">
+              <label><span data-i18n="editor.campo-titulo-en">Título en inglés</span> <input name="tituloEn" lang="en" /></label>
+              <label><span data-i18n="editor.campo-categoria-en">Categoría en inglés</span> <input name="categoriaEn" lang="en" /></label>
+            </div>
+            <label><span data-i18n="editor.campo-descripcion-en">Descripción en inglés</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
+            <label><span data-i18n="editor.campo-secciones-en">Secciones en inglés</span> <textarea name="seccionesEn" rows="7" lang="en"></textarea>
+              <small data-i18n="editor.campo-secciones-en-ayuda">Una por línea, en el mismo orden que en español.</small></label>
+          </fieldset>
           <div class="acciones-form">
             <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
             <button type="button" class="boton-peligro" id="eliminar-curso" data-i18n="editor.eliminar-curso">Eliminar curso</button>
@@ -94,7 +105,7 @@
             <small data-i18n="editor.campo-id-ayuda-tema">Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.</small></label>
           <div class="dos">
             <label><span data-i18n="editor.campo-curso">Curso</span> <select name="curso" id="select-curso"></select></label>
-            <label><span data-i18n="editor.campo-etiquetas">Etiquetas</span> <input name="etiquetas" placeholder="javascript, dom, eventos" />
+            <label><span data-i18n="editor.campo-etiquetas">Etiquetas</span> <input name="etiquetas" placeholder="javascript, dom, eventos" data-i18n-placeholder="editor.campo-etiquetas-placeholder" />
               <small data-i18n="editor.campo-etiquetas-ayuda">Separadas por comas.</small></label>
           </div>
           <fieldset>
@@ -107,6 +118,16 @@
           </div>
           <textarea name="apuntes" id="apuntes" rows="16" placeholder="# Título&#10;&#10;- Lo que aprendí...&#10;&#10;```js&#10;código de ejemplo&#10;```" data-i18n-placeholder="editor.apuntes-placeholder"></textarea>
           <article class="previa markdown" id="previa" hidden></article>
+          <fieldset class="version-en">
+            <legend data-i18n="editor.version-en">Versión en inglés (opcional)</legend>
+            <p class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</p>
+            <div class="dos">
+              <label><span data-i18n="editor.campo-titulo-en">Título en inglés</span> <input name="tituloEn" lang="en" /></label>
+              <label><span data-i18n="editor.campo-etiquetas-en">Etiquetas en inglés</span> <input name="etiquetasEn" lang="en" placeholder="javascript, dom, events" />
+                <small data-i18n="editor.campo-etiquetas-ayuda">Separadas por comas.</small></label>
+            </div>
+            <label><span data-i18n="editor.apuntes-en">Apuntes en inglés (Markdown)</span> <textarea name="apuntesEn" rows="12" lang="en" placeholder="# Title&#10;&#10;- What I learned..."></textarea></label>
+          </fieldset>
           <div class="acciones-form">
             <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
             <button type="button" class="boton-peligro" id="eliminar-tema" data-i18n="editor.eliminar-tema">Eliminar tema</button>
