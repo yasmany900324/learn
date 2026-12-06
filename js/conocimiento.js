@@ -290,3 +290,52 @@ addEventListener("resize", () => {
 
 requestAnimationFrame(paso);
 if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
+
+// ---------- Cambiar el ancho del panel arrastrando su borde ----------
+(() => {
+  const tirador = document.getElementById("tirador");
+  const CLAVE = "ancho-panel";
+  const MIN = 320;
+  const max = () => Math.max(MIN, innerWidth * 0.9);
+  const aplicar = (px) => {
+    const ancho = Math.round(Math.min(max(), Math.max(MIN, px)));
+    panel.style.width = `${ancho}px`;
+    return ancho;
+  };
+
+  const guardado = Number(localStorage.getItem(CLAVE));
+  if (guardado) aplicar(guardado);
+
+  tirador.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    tirador.setPointerCapture(ev.pointerId);
+    panel.classList.add("redimensionando");
+  });
+  tirador.addEventListener("pointermove", (ev) => {
+    if (!panel.classList.contains("redimensionando")) return;
+    aplicar(innerWidth - ev.clientX);
+  });
+  const soltar = () => {
+    if (!panel.classList.contains("redimensionando")) return;
+    panel.classList.remove("redimensionando");
+    localStorage.setItem(CLAVE, parseInt(panel.style.width, 10));
+  };
+  tirador.addEventListener("pointerup", soltar);
+  tirador.addEventListener("pointercancel", soltar);
+
+  // Doble clic: vuelve al ancho normal.
+  tirador.addEventListener("dblclick", () => {
+    panel.style.width = "";
+    localStorage.removeItem(CLAVE);
+  });
+
+  // Con el teclado: flechas izquierda/derecha.
+  tirador.addEventListener("keydown", (ev) => {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault();
+    const ancho = aplicar(panel.offsetWidth + (ev.key === "ArrowLeft" ? 30 : -30));
+    localStorage.setItem(CLAVE, ancho);
+  });
+
+  addEventListener("resize", () => panel.style.width && aplicar(parseInt(panel.style.width, 10)));
+})();

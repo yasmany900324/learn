@@ -18,6 +18,8 @@
   <p class="pista">Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.</p>
 
   <aside class="panel-tema" id="panel" aria-hidden="true">
+    <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)"></div>
+    <div class="panel-scroll">
     <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
     <p class="panel-curso" id="panel-curso"></p>
     <div class="panel-etiquetas" id="panel-etiquetas"></div>
@@ -53,6 +55,7 @@
         <button type="button" class="enlace" id="borrar-clave">Quitar mi clave</button>
       </p>
     </section>
+    </div>
   </aside>
 
   <script src="js/cursos.js"></script>
