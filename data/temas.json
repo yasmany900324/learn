@@ -1,0 +1,110 @@
+[
+  {
+    "id": "variables",
+    "titulo": "Variables y tipos",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "javascript",
+      "let",
+      "const"
+    ],
+    "conexiones": [
+      "funciones"
+    ],
+    "archivo": "conocimiento/variables.md"
+  },
+  {
+    "id": "funciones",
+    "titulo": "Funciones",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "javascript",
+      "arrow functions",
+      "scope"
+    ],
+    "conexiones": [
+      "arrays-objetos",
+      "promesas"
+    ],
+    "archivo": "conocimiento/funciones.md"
+  },
+  {
+    "id": "arrays-objetos",
+    "titulo": "Arrays y objetos",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "javascript",
+      "map",
+      "filter",
+      "destructuring"
+    ],
+    "conexiones": [
+      "json"
+    ],
+    "archivo": "conocimiento/arrays-objetos.md"
+  },
+  {
+    "id": "json",
+    "titulo": "JSON",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "datos",
+      "api"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/json.md"
+  },
+  {
+    "id": "dom",
+    "titulo": "DOM y eventos",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "javascript",
+      "navegador",
+      "eventos"
+    ],
+    "conexiones": [
+      "funciones",
+      "html"
+    ],
+    "archivo": "conocimiento/dom.md"
+  },
+  {
+    "id": "promesas",
+    "titulo": "Promesas y async/await",
+    "curso": "javascript-moderno",
+    "etiquetas": [
+      "javascript",
+      "asincronía",
+      "fetch"
+    ],
+    "conexiones": [
+      "json"
+    ],
+    "archivo": "conocimiento/promesas.md"
+  },
+  {
+    "id": "html",
+    "titulo": "HTML semántico",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "html",
+      "accesibilidad"
+    ],
+    "conexiones": [
+      "flexbox"
+    ],
+    "archivo": "conocimiento/html.md"
+  },
+  {
+    "id": "flexbox",
+    "titulo": "Flexbox",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "css",
+      "layout"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/flexbox.md"
+  }
+]

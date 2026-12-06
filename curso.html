@@ -21,6 +21,7 @@
       <div class="barra"><div class="barra-relleno" id="barra"></div></div>
       <p class="progreso-texto" id="progreso-texto"></p>
       <div class="acciones" id="acciones"></div>
+      <p><a class="ayuda" id="editar-curso" href="editor.html">✎ Editar este curso</a></p>
     </section>
 
     <section class="panel">
@@ -39,12 +40,10 @@
   <main class="contenedor" id="no-encontrado" hidden>
     <section class="panel">
       <h2>No encontré ese curso</h2>
-      <p>Revisa el <code>id</code> en <code>js/cursos.js</code>.</p>
+      <p>Revisa el <code>id</code> del curso en el <a href="editor.html">editor</a>.</p>
     </section>
   </main>
 
-  <script src="js/cursos.js"></script>
-  <script src="js/comun.js"></script>
-  <script src="js/curso.js"></script>
+  <script src="js/datos.js" data-scripts="js/comun.js js/curso.js"></script>
 </body>
 </html>

@@ -1,0 +1,372 @@
+// Editor de cursos, temas y apuntes. Lee y guarda directamente en GitHub.
+
+const $ = (id) => document.getElementById(id);
+const RUTA_CURSOS = "data/cursos.json";
+const RUTA_TEMAS = "data/temas.json";
+
+let cursos = [];
+let temas = [];
+let base = null; // commit sobre el que estamos editando
+let vista = "cursos";
+let seleccion = null; // id del elemento abierto, o "" si es nuevo
+let sinGuardar = false;
+
+// ---------- Utilidades ----------
+const aJson = (datos) => JSON.stringify(datos, null, 2) + "\n";
+const slug = (t) =>
+  t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+function estado(texto, tipo = "info", enlace) {
+  const caja = $("estado");
+  caja.hidden = false;
+  caja.className = `estado-guardado estado-${tipo}`;
+  caja.textContent = texto;
+  if (enlace) {
+    const a = document.createElement("a");
+    a.href = enlace;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = " Ver el commit";
+    caja.append(a);
+  }
+  clearTimeout(estado.t);
+  if (tipo === "ok") estado.t = setTimeout(() => (caja.hidden = true), 8000);
+}
+
+// ---------- Conexión ----------
+const { owner, repo } = GitHub.repo();
+$("nombre-repo").textContent = `${owner}/${repo}`;
+
+async function iniciar() {
+  const hayToken = !!GitHub.token();
+  $("sin-token").hidden = hayToken;
+  $("con-token").hidden = !hayToken;
+  $("zona-editor").hidden = true;
+  if (!hayToken) return;
+
+  try {
+    estado("Conectando con GitHub…");
+    $("repo-conectado").textContent = await GitHub.verificar();
+    await cargar();
+    $("zona-editor").hidden = false;
+    $("estado").hidden = true;
+    abrirDesdeUrl();
+  } catch (error) {
+    estado(error.message, "error");
+  }
+}
+
+$("conectar").addEventListener("click", async () => {
+  const valor = $("token").value.trim();
+  if (!valor) return;
+  GitHub.guardarToken(valor);
+  $("token").value = "";
+  $("error-conexion").textContent = "";
+  try {
+    await GitHub.verificar();
+  } catch (error) {
+    GitHub.quitarToken();
+    $("error-conexion").textContent = error.message;
+    return;
+  }
+  iniciar();
+});
+
+$("desconectar").addEventListener("click", () => {
+  GitHub.quitarToken();
+  iniciar();
+});
+
+async function cargar() {
+  base = await GitHub.shaRama();
+  const [c, t] = await Promise.all([GitHub.leer(RUTA_CURSOS), GitHub.leer(RUTA_TEMAS)]);
+  cursos = c ? JSON.parse(c) : [];
+  temas = t ? JSON.parse(t) : [];
+  pintarLista();
+}
+
+// ---------- Pestañas y lista ----------
+document.querySelectorAll(".pestana").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (!confirmarSalida()) return;
+    cambiarVista(b.dataset.vista);
+  })
+);
+
+function cambiarVista(v) {
+  vista = v;
+  document.querySelectorAll(".pestana").forEach((b) => b.classList.toggle("activa", b.dataset.vista === v));
+  cerrarFormularios();
+  pintarLista();
+}
+
+function pintarLista() {
+  const items = vista === "cursos" ? cursos : temas;
+  $("lista").replaceChildren(
+    ...items.map((it) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.textContent = it.titulo || it.id;
+      b.classList.toggle("activo", it.id === seleccion);
+      b.addEventListener("click", () => confirmarSalida() && abrir(it.id));
+      li.append(b);
+      return li;
+    })
+  );
+  $("categorias").replaceChildren(
+    ...[...new Set(cursos.map((c) => c.categoria).filter(Boolean))].map((c) =>
+      Object.assign(document.createElement("option"), { value: c })
+    )
+  );
+}
+
+$("nuevo").addEventListener("click", () => confirmarSalida() && abrir(""));
+
+function cerrarFormularios() {
+  seleccion = null;
+  sinGuardar = false;
+  $("form-curso").hidden = true;
+  $("form-tema").hidden = true;
+  $("vacio-editor").hidden = false;
+}
+
+function abrir(id) {
+  seleccion = id;
+  sinGuardar = false;
+  $("vacio-editor").hidden = true;
+  if (vista === "cursos") abrirCurso(id);
+  else abrirTema(id);
+  pintarLista();
+  history.replaceState(null, "", id ? `#${vista === "cursos" ? "curso" : "tema"}=${encodeURIComponent(id)}` : "#");
+}
+
+function abrirDesdeUrl() {
+  const m = location.hash.match(/^#(curso|tema)=(.+)$/);
+  if (!m) return;
+  cambiarVista(m[1] === "curso" ? "cursos" : "temas");
+  const id = decodeURIComponent(m[2]);
+  if ((m[1] === "curso" ? cursos : temas).some((x) => x.id === id)) abrir(id);
+}
+
+// Avisar si hay cambios sin guardar
+document.addEventListener("input", (ev) => {
+  if (ev.target.closest(".formulario")) sinGuardar = true;
+});
+function confirmarSalida() {
+  return !sinGuardar || confirm("Tienes cambios sin guardar. ¿Descartarlos?");
+}
+addEventListener("beforeunload", (ev) => {
+  if (sinGuardar) ev.preventDefault();
+});
+
+// Escribir el id automáticamente desde el título (solo en elementos nuevos)
+for (const form of [$("form-curso"), $("form-tema")]) {
+  form.titulo.addEventListener("input", () => {
+    if (!form.identificador.readOnly) form.identificador.value = slug(form.titulo.value);
+  });
+}
+
+// ---------- Cursos ----------
+function abrirCurso(id) {
+  const f = $("form-curso");
+  const c = cursos.find((x) => x.id === id) || { estado: "pendiente", secciones: [] };
+  f.hidden = false;
+  $("form-tema").hidden = true;
+  $("titulo-curso").textContent = id ? "Editar curso" : "Nuevo curso";
+  f.titulo.value = c.titulo || "";
+  f.identificador.value = c.id || "";
+  f.identificador.readOnly = !!id;
+  f.instructor.value = c.instructor || "";
+  f.categoria.value = c.categoria || "";
+  f.estado.value = c.estado || "pendiente";
+  f.urlUdemy.value = c.urlUdemy || "";
+  f.carpeta.value = c.carpeta || "";
+  f.descripcion.value = c.descripcion || "";
+  f.secciones.value = (c.secciones || []).join("\n");
+  $("eliminar-curso").hidden = !id;
+  f.titulo.focus();
+}
+
+$("form-curso").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const id = f.identificador.value.trim();
+  const esNuevo = !seleccion;
+  if (esNuevo && cursos.some((c) => c.id === id)) return estado(`Ya existe un curso con el identificador "${id}".`, "error");
+
+  const curso = {
+    id,
+    titulo: f.titulo.value.trim(),
+    instructor: f.instructor.value.trim(),
+    categoria: f.categoria.value.trim(),
+    estado: f.estado.value,
+    urlUdemy: f.urlUdemy.value.trim(),
+    carpeta: f.carpeta.value.trim(),
+    descripcion: f.descripcion.value.trim(),
+    secciones: f.secciones.value.split("\n").map((s) => s.trim()).filter(Boolean),
+  };
+  const nuevos = esNuevo ? [...cursos, curso] : cursos.map((c) => (c.id === id ? curso : c));
+  await guardar(
+    [{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }],
+    `${esNuevo ? "Nuevo curso" : "Editar curso"}: ${curso.titulo}`,
+    () => (cursos = nuevos),
+    id
+  );
+});
+
+$("eliminar-curso").addEventListener("click", async () => {
+  const c = cursos.find((x) => x.id === seleccion);
+  if (!c) return;
+  const usados = temas.filter((t) => t.curso === c.id).length;
+  const aviso = usados ? `\n\n${usados} tema(s) del mapa quedarán sin curso (se verán como "Otros").` : "";
+  if (!confirm(`¿Eliminar el curso "${c.titulo}"?${aviso}`)) return;
+  const nuevos = cursos.filter((x) => x.id !== c.id);
+  await guardar([{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }], `Eliminar curso: ${c.titulo}`, () => (cursos = nuevos), null);
+});
+
+// ---------- Temas ----------
+async function abrirTema(id) {
+  const f = $("form-tema");
+  const t = temas.find((x) => x.id === id) || { etiquetas: [], conexiones: [] };
+  f.hidden = false;
+  $("form-curso").hidden = true;
+  $("titulo-tema").textContent = id ? "Editar tema" : "Nuevo tema";
+  f.titulo.value = t.titulo || "";
+  f.identificador.value = t.id || "";
+  f.identificador.readOnly = !!id;
+  f.etiquetas.value = (t.etiquetas || []).join(", ");
+
+  $("select-curso").replaceChildren(
+    Object.assign(document.createElement("option"), { value: "", textContent: "(Sin curso)" }),
+    ...cursos.map((c) => Object.assign(document.createElement("option"), { value: c.id, textContent: c.titulo }))
+  );
+  f.curso.value = t.curso || "";
+
+  // Conexiones: se muestran en los dos sentidos
+  const conectados = new Set([
+    ...(t.conexiones || []),
+    ...temas.filter((o) => (o.conexiones || []).includes(id)).map((o) => o.id),
+  ]);
+  $("conexiones").replaceChildren(
+    ...temas
+      .filter((o) => o.id !== id)
+      .map((o) => {
+        const label = document.createElement("label");
+        const check = Object.assign(document.createElement("input"), { type: "checkbox", value: o.id, checked: conectados.has(o.id) });
+        label.append(check, o.titulo);
+        return label;
+      })
+  );
+  if (temas.length <= (id ? 1 : 0)) $("conexiones").textContent = "Todavía no hay otros temas.";
+
+  $("previa").hidden = true;
+  $("apuntes").hidden = false;
+  $("ver-previa").textContent = "Ver vista previa";
+  $("eliminar-tema").hidden = !id;
+  f.apuntes.value = id ? "Cargando apuntes…" : "";
+  f.apuntes.disabled = !!id;
+  f.titulo.focus();
+
+  if (id) {
+    try {
+      const texto = await GitHub.leer(t.archivo || `conocimiento/${id}.md`);
+      if (seleccion !== id) return;
+      f.apuntes.value = texto ?? "";
+    } catch (error) {
+      f.apuntes.value = "";
+      estado(`No pude leer los apuntes: ${error.message}`, "error");
+    } finally {
+      f.apuntes.disabled = false;
+    }
+  }
+}
+
+$("ver-previa").addEventListener("click", () => {
+  const verPrevia = $("previa").hidden;
+  $("previa").innerHTML = markdownAHtml($("apuntes").value) || "<p class='ayuda'>(Sin apuntes)</p>";
+  $("previa").hidden = !verPrevia;
+  $("apuntes").hidden = verPrevia;
+  $("ver-previa").textContent = verPrevia ? "Volver a editar" : "Ver vista previa";
+});
+
+$("form-tema").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (f.apuntes.disabled) return;
+  const id = f.identificador.value.trim();
+  const esNuevo = !seleccion;
+  if (esNuevo && temas.some((t) => t.id === id)) return estado(`Ya existe un tema con el identificador "${id}".`, "error");
+
+  const marcados = [...$("conexiones").querySelectorAll("input:checked")].map((c) => c.value);
+  const anterior = temas.find((t) => t.id === id);
+  const tema = {
+    id,
+    titulo: f.titulo.value.trim(),
+    curso: f.curso.value,
+    etiquetas: f.etiquetas.value.split(",").map((e) => e.trim()).filter(Boolean),
+    conexiones: marcados,
+    archivo: anterior?.archivo || `conocimiento/${id}.md`,
+  };
+  // Cada conexión queda guardada en un solo lado: se quita de los demás temas.
+  let nuevos = temas
+    .filter((t) => t.id !== id)
+    .map((t) => ({ ...t, conexiones: (t.conexiones || []).filter((c) => c !== id) }));
+  nuevos = esNuevo ? [...nuevos, tema] : temas.map((t) => (t.id === id ? tema : nuevos.find((n) => n.id === t.id)));
+
+  await guardar(
+    [
+      { ruta: RUTA_TEMAS, contenido: aJson(nuevos) },
+      { ruta: tema.archivo, contenido: f.apuntes.value.replace(/\s*$/, "\n") },
+    ],
+    `${esNuevo ? "Nuevo tema" : "Editar tema"}: ${tema.titulo}`,
+    () => (temas = nuevos),
+    id
+  );
+});
+
+$("eliminar-tema").addEventListener("click", async () => {
+  const t = temas.find((x) => x.id === seleccion);
+  if (!t) return;
+  if (!confirm(`¿Eliminar el tema "${t.titulo}" y sus apuntes?`)) return;
+  const nuevos = temas
+    .filter((x) => x.id !== t.id)
+    .map((x) => ({ ...x, conexiones: (x.conexiones || []).filter((c) => c !== t.id) }));
+  await guardar(
+    [
+      { ruta: RUTA_TEMAS, contenido: aJson(nuevos) },
+      { ruta: t.archivo || `conocimiento/${t.id}.md`, contenido: null },
+    ],
+    `Eliminar tema: ${t.titulo}`,
+    () => (temas = nuevos),
+    null
+  );
+});
+
+// ---------- Guardar ----------
+async function guardar(cambios, mensaje, aplicar, abrirDespues) {
+  const botones = document.querySelectorAll(".acciones-form button");
+  botones.forEach((b) => (b.disabled = true));
+  estado("Guardando en GitHub…");
+  try {
+    const nuevo = await GitHub.commit(cambios, mensaje, base);
+    base = nuevo.sha;
+    aplicar();
+    sinGuardar = false;
+    if (abrirDespues) abrir(abrirDespues);
+    else cerrarFormularios();
+    pintarLista();
+    estado("Guardado. La página publicada se actualiza en 1 o 2 minutos.", "ok", nuevo.html_url);
+  } catch (error) {
+    estado(error.message, "error");
+  } finally {
+    botones.forEach((b) => (b.disabled = false));
+  }
+}
+
+iniciar();

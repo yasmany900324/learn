@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor · Mis cursos</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+  <link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+  <header class="cabecera cabecera-curso">
+    <div class="contenedor">
+      <a href="index.html" class="volver">← Mis cursos</a> ·
+      <a href="conocimiento.html" class="volver">What I Know</a>
+      <h1>Editor</h1>
+      <p class="subtitulo">Agrega y modifica cursos, temas y apuntes. Cada cambio se guarda como un commit en GitHub.</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Conexión -->
+    <section class="panel" id="conexion">
+      <div id="sin-token">
+        <h2>Conectar con GitHub</h2>
+        <p>Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.</p>
+        <ol class="pasos">
+          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.</li>
+          <li>Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).</li>
+          <li>En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.</li>
+          <li>En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.</li>
+          <li>Genera el token, cópialo y pégalo aquí.</li>
+        </ol>
+        <div class="fila-token">
+          <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" />
+          <button class="boton" id="conectar">Conectar</button>
+        </div>
+        <p class="ayuda" id="error-conexion"></p>
+      </div>
+      <div id="con-token" hidden>
+        <p>✓ Conectado a <strong id="repo-conectado"></strong>.
+          <button class="enlace" id="desconectar">Desconectar (quitar token)</button>
+        </p>
+      </div>
+    </section>
+
+    <div id="zona-editor" hidden>
+      <nav class="pestanas" role="tablist">
+        <button class="pestana activa" data-vista="cursos" role="tab">Cursos</button>
+        <button class="pestana" data-vista="temas" role="tab">Temas y apuntes</button>
+      </nav>
+
+      <div class="editor">
+        <aside class="lista">
+          <button class="boton boton-secundario nuevo" id="nuevo">+ Nuevo</button>
+          <ul id="lista"></ul>
+        </aside>
+
+        <!-- Formulario de curso -->
+        <form class="panel formulario" id="form-curso" hidden>
+          <h2 id="titulo-curso">Curso</h2>
+          <label>Título <input name="titulo" required /></label>
+          <label>Identificador <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" required />
+            <small>Se usa en la URL. No se puede cambiar después de crearlo.</small></label>
+          <div class="dos">
+            <label>Instructor <input name="instructor" /></label>
+            <label>Categoría <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
+          </div>
+          <div class="dos">
+            <label>Estado
+              <select name="estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="en-curso">En curso</option>
+                <option value="completado">Completado</option>
+              </select>
+            </label>
+            <label>Enlace a Udemy <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
+          </div>
+          <label>Carpeta de ejercicios <input name="carpeta" placeholder="cursos/mi-curso/" /></label>
+          <label>Descripción <textarea name="descripcion" rows="3"></textarea></label>
+          <label>Secciones <textarea name="secciones" rows="7" placeholder="Una sección por línea"></textarea>
+            <small>Una por línea.</small></label>
+          <div class="acciones-form">
+            <button type="submit" class="boton">Guardar en GitHub</button>
+            <button type="button" class="boton-peligro" id="eliminar-curso">Eliminar curso</button>
+          </div>
+        </form>
+
+        <!-- Formulario de tema -->
+        <form class="panel formulario" id="form-tema" hidden>
+          <h2 id="titulo-tema">Tema</h2>
+          <label>Título <input name="titulo" required /></label>
+          <label>Identificador <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" required />
+            <small>Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.</small></label>
+          <div class="dos">
+            <label>Curso <select name="curso" id="select-curso"></select></label>
+            <label>Etiquetas <input name="etiquetas" placeholder="javascript, dom, eventos" />
+              <small>Separadas por comas.</small></label>
+          </div>
+          <fieldset>
+            <legend>Conectado con</legend>
+            <div class="chips-check" id="conexiones"></div>
+          </fieldset>
+          <div class="apuntes-cabecera">
+            <span>Apuntes (Markdown)</span>
+            <button type="button" class="enlace" id="ver-previa">Ver vista previa</button>
+          </div>
+          <textarea name="apuntes" id="apuntes" rows="16" placeholder="# Título&#10;&#10;- Lo que aprendí...&#10;&#10;```js&#10;código de ejemplo&#10;```"></textarea>
+          <article class="previa markdown" id="previa" hidden></article>
+          <div class="acciones-form">
+            <button type="submit" class="boton">Guardar en GitHub</button>
+            <button type="button" class="boton-peligro" id="eliminar-tema">Eliminar tema</button>
+          </div>
+        </form>
+
+        <p class="vacio-editor" id="vacio-editor">Elige un elemento de la lista o crea uno nuevo.</p>
+      </div>
+    </div>
+
+    <datalist id="categorias"></datalist>
+    <div class="estado-guardado" id="estado" role="status" hidden></div>
+  </main>
+
+  <script src="js/markdown.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

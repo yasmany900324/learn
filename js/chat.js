@@ -64,12 +64,28 @@ $("guardar-clave").addEventListener("click", () => {
   $("clave").value = "";
   cliente = null;
   actualizarVista();
+
+// Si ya había un tema abierto antes de que cargara el chat, recupera su conversación.
+const temaInicial = window.temaActual?.();
+if (temaInicial) {
+  idTema = temaInicial.id;
+  historial = leerChat(idTema);
+  pintarHistorial();
+}
 });
 
 $("borrar-clave").addEventListener("click", () => {
   localStorage.removeItem(CLAVE_STORAGE);
   cliente = null;
   actualizarVista();
+
+// Si ya había un tema abierto antes de que cargara el chat, recupera su conversación.
+const temaInicial = window.temaActual?.();
+if (temaInicial) {
+  idTema = temaInicial.id;
+  historial = leerChat(idTema);
+  pintarHistorial();
+}
 });
 
 // Al abrir un tema, se recupera su conversación.
@@ -108,8 +124,8 @@ function burbuja(rol, texto = "") {
 
 async function obtenerCliente() {
   if (cliente) return cliente;
-  // SDK oficial de Anthropic, cargado como módulo desde un CDN (sin instalar nada).
-  const { default: Anthropic } = await import("https://esm.sh/@anthropic-ai/sdk@1.17.0");
+  // SDK oficial de Anthropic, guardado dentro del repo (js/vendor).
+  const { default: Anthropic } = await import("./vendor/anthropic-sdk.js");
   cliente = new Anthropic({
     apiKey: localStorage.getItem(CLAVE_STORAGE),
     // Necesario para llamar a la API desde el navegador. Es aceptable aquí
@@ -212,3 +228,11 @@ pregunta.addEventListener("keydown", (ev) => {
 });
 
 actualizarVista();
+
+// Si ya había un tema abierto antes de que cargara el chat, recupera su conversación.
+const temaInicial = window.temaActual?.();
+if (temaInicial) {
+  idTema = temaInicial.id;
+  historial = leerChat(idTema);
+  pintarHistorial();
+}

@@ -4,13 +4,24 @@ Sitio hecho con HTML, CSS y JavaScript puro para organizar los cursos que estoy 
 
 ## Cómo verlo
 
-Abre `index.html` en el navegador. No hace falta instalar nada.
+Publicado con GitHub Pages. Para verlo en tu computadora, ábrelo con un servidor local (por ejemplo, Live Server en VS Code): los datos se cargan con `fetch` y con doble clic no funcionan.
 
-## Cómo agregar un curso
+## Editor (agregar y modificar contenido desde la página)
 
-1. Abre `js/cursos.js`.
-2. Copia uno de los cursos de la lista, pégalo al final y cambia sus datos (`id`, `titulo`, `secciones`, etc.).
-3. (Opcional) Crea una carpeta en `cursos/` con un `index.html` para tus ejercicios y pon su ruta en el campo `carpeta`.
+`editor.html` tiene formularios para crear, editar y eliminar cursos, temas y apuntes. Cada vez que guardas, la página hace **un commit en GitHub** usando la API, y GitHub Pages publica el cambio en 1 o 2 minutos.
+
+Necesita un token de GitHub, que se guarda **solo en tu navegador** (nunca en el código):
+
+1. Crea un [fine-grained token](https://github.com/settings/personal-access-tokens/new) con fecha de vencimiento.
+2. En *Repository access* elige *Only select repositories* y marca solo este repositorio.
+3. En *Repository permissions*, pon **Contents** en *Read and write*. Nada más.
+4. Pégalo en el editor.
+
+Si sospechas que alguien lo consiguió, revócalo en GitHub. Como todo queda en commits, cualquier cambio se puede deshacer desde el historial.
+
+## Cómo agregar un curso a mano
+
+Los datos están en `data/cursos.json`. Copia uno de los cursos, pégalo al final y cambia sus datos (`id`, `titulo`, `secciones`, etc.). Para tus ejercicios, crea una carpeta en `cursos/` con un `index.html` y pon su ruta en el campo `carpeta`.
 
 ## What I Know: mapa de conocimiento
 
@@ -19,7 +30,7 @@ Abre `index.html` en el navegador. No hace falta instalar nada.
 ### Cómo agregar un tema
 
 1. Escribe tus apuntes en un archivo Markdown dentro de `conocimiento/` (por ejemplo `conocimiento/flexbox.md`).
-2. Agrega el tema en `js/temas.js` con su `id`, `titulo`, `curso`, `etiquetas`, `conexiones` (los temas con los que se une) y `archivo`.
+2. Agrega el tema en `data/temas.json` (o usa el editor) con su `id`, `titulo`, `curso`, `etiquetas`, `conexiones` (los temas con los que se une) y `archivo`.
 
 Los apuntes se cargan con `fetch`, así que la página tiene que abrirse desde un servidor: GitHub Pages, o en tu computadora con una extensión como Live Server de VS Code. Con doble clic sobre el archivo no se cargan.
 
@@ -33,14 +44,19 @@ La primera vez que preguntas, la página te pide una clave de API de Anthropic (
 index.html        Lista de cursos con buscador y filtros
 curso.html        Detalle de un curso (secciones, progreso y apuntes)
 css/estilos.css   Estilos (incluye modo oscuro automático)
-js/cursos.js      Los datos de tus cursos: lo único que necesitas editar
+editor.html       Editor de cursos, temas y apuntes (guarda con commits)
+data/cursos.json  Los datos de tus cursos
+data/temas.json   Los temas del mapa y cómo se conectan
+js/datos.js       Carga los JSON y luego los scripts de cada página
+js/github.js      Lectura y commits con la API de GitHub
+js/editor.js      Lógica del editor
+js/vendor/        SDK de Anthropic guardado en el repo (no depende de terceros)
 js/comun.js       Funciones compartidas
 js/inicio.js      Lógica de la página de inicio
 js/curso.js       Lógica de la página de curso
 cursos/           Una carpeta por curso con tus ejercicios
 conocimiento.html Mapa "What I Know" con apuntes y chat
 conocimiento/     Apuntes en Markdown, uno por tema
-js/temas.js       Los temas del mapa y cómo se conectan
 js/conocimiento.js El mapa de nodos (sin librerías)
 js/markdown.js    Convierte los apuntes Markdown a HTML
 js/chat.js        Chat con Claude sobre el tema abierto

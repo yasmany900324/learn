@@ -230,6 +230,7 @@ async function abrirTema(id) {
     ...(t.etiquetas || []).map((e) => Object.assign(document.createElement("span"), { textContent: e }))
   );
 
+  document.getElementById("editar-tema").href = `editor.html#tema=${encodeURIComponent(id)}`;
   const rel = document.getElementById("panel-relacionados");
   rel.replaceChildren(
     ...vecinos(id).map((v) => {
@@ -298,6 +299,7 @@ document.addEventListener("keydown", (ev) => ev.key === "Escape" && minimizarPan
 // Lo usa el chat para saber de qué tema se habla.
 window.temaActual = () =>
   temaAbierto && {
+    id: temaAbierto.id,
     titulo: temaAbierto.titulo,
     curso: cursoPorId[temaAbierto.curso]?.titulo || "",
     relacionados: vecinos(temaAbierto.id).map((v) => temaPorId[v].titulo),

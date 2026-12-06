@@ -18,6 +18,8 @@ function iniciar(curso) {
     .join(" · ");
   document.getElementById("descripcion").textContent = curso.descripcion || "";
 
+  document.getElementById("editar-curso").href = `editor.html#curso=${encodeURIComponent(curso.id)}`;
+
   // Botones de acción
   const acciones = document.getElementById("acciones");
   if (curso.urlUdemy) {
@@ -54,7 +56,7 @@ function iniciar(curso) {
   });
 
   if (!curso.secciones?.length) {
-    lista.append(crear("li", "ayuda", "Agrega secciones en js/cursos.js."));
+    lista.append(crear("li", "ayuda", "Agrega secciones desde el editor."));
   }
 
   actualizarProgreso();

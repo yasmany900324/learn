@@ -172,3 +172,6 @@ textarea {
   font-weight: 600;
 }
 .boton-mapa:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+
+.aviso-datos { margin: 0; padding: 12px 20px; background: #fff1dc; color: #7a4a00; text-align: center; }
+.boton-mapa-sec { background: rgba(255, 255, 255, 0.15); color: #fff; margin-left: 8px; }
