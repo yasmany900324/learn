@@ -154,7 +154,7 @@ const TEXTOS = {
 
     // Página de ejercicios de ejemplo
     "ejemplo.titulo": "Ejercicios: JavaScript moderno",
-    "ejemplo.volver": "← Volver al curso",
+    "ejemplo.volver": "Volver al curso",
     "ejemplo.subtitulo": "Aquí van los ejercicios y proyectos de este curso.",
     "ejemplo.ejercicio1": "Ejercicio 1: contador",
     "ejemplo.ejercicio1-texto": "Un ejemplo pequeño. Crea un archivo .html por ejercicio y enlázalo desde esta página.",
@@ -382,7 +382,7 @@ const TEXTOS = {
 
     // Example exercises page
     "ejemplo.titulo": "Exercises: Modern JavaScript",
-    "ejemplo.volver": "← Back to the course",
+    "ejemplo.volver": "Back to the course",
     "ejemplo.subtitulo": "This is where this course's exercises and projects go.",
     "ejemplo.ejercicio1": "Exercise 1: counter",
     "ejemplo.ejercicio1-texto": "A small example. Create one .html file per exercise and link it from this page.",
