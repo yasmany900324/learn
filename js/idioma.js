@@ -186,6 +186,44 @@ const TEXTOS = {
     "editor.guardando": "Guardando en GitHub…",
     "editor.guardado": "Guardado. La página publicada se actualiza en 1 o 2 minutos.",
 
+    // Agente (chat que edita el sitio)
+    "agente.abrir": "Pedirle cambios a Claude",
+    "agente.titulo": "Claude · editar el sitio",
+    "agente.nueva": "Nueva conversación",
+    "agente.cerrar": "Cerrar",
+    "agente.deshacer": "↶ Deshacer último cambio",
+    "agente.placeholder": "Pide un cambio o pregunta algo sobre el sitio…",
+    "agente.enviar": "Enviar",
+    "agente.bienvenida":
+      "Puedo leer y cambiar cualquier parte del sitio: textos, temas, apuntes, diseño o código. " +
+      "Antes de guardar algo te muestro el cambio y tú decides si se aplica.",
+    "agente.falta-clave": "Pega tu clave de API de Anthropic. Se guarda solo en este navegador.",
+    "agente.falta-token":
+      "Pega tu token de GitHub (el mismo del editor, con permiso Contents: Read and write). Se guarda solo en este navegador.",
+    "agente.guardar": "Guardar",
+    "agente.quitar-claves": "Quitar mis claves de este navegador",
+    "agente.listando": "Revisando los archivos del sitio…",
+    "agente.leyendo": "Leyendo {ruta}…",
+    "agente.preparando": "Preparando los cambios…",
+    "agente.propuesta": "Cambios propuestos",
+    "agente.aplicar": "Aplicar",
+    "agente.descartar": "Descartar",
+    "agente.aplicando": "Guardando en GitHub…",
+    "agente.aplicado": "Aplicado. La página publicada se actualiza en 1 o 2 minutos.",
+    "agente.ver-commit": "Ver el commit",
+    "agente.descartado": "Descartado.",
+    "agente.tipo-nuevo": "nuevo",
+    "agente.tipo-editado": "editado",
+    "agente.tipo-reescrito": "reescrito",
+    "agente.tipo-eliminar": "eliminado",
+    "agente.ver-detalle": "Ver detalle",
+    "agente.deshacer-confirmar": '¿Deshacer el último cambio que aplicó Claude ("{mensaje}")?',
+    "agente.deshecho": "Cambio deshecho. La página publicada se actualiza en 1 o 2 minutos.",
+    "agente.deshacer-cambio":
+      "El repositorio cambió después de ese commit, así que no lo deshago automáticamente. Puedes revertirlo desde GitHub.",
+    "agente.nota-deshecho": "(Nota: deshice el último cambio que aplicaste; esos archivos volvieron a como estaban antes.)",
+    "agente.idioma-respuesta": "Responde siempre en español, de forma clara y breve.",
+
     // GitHub
     "github.401": "El token no es válido o venció. Desconéctate y pega uno nuevo.",
     "github.403": 'GitHub rechazó la operación. Revisa que el token tenga "Contents: Read and write" en este repositorio. ({detalle})',
@@ -375,6 +413,44 @@ const TEXTOS = {
     "editor.confirmar-eliminar-tema": 'Delete the topic "{titulo}" and its notes?',
     "editor.guardando": "Saving to GitHub…",
     "editor.guardado": "Saved. The published page updates in 1 or 2 minutes.",
+
+    // Agent (chat that edits the site)
+    "agente.abrir": "Ask Claude for changes",
+    "agente.titulo": "Claude · edit the site",
+    "agente.nueva": "New conversation",
+    "agente.cerrar": "Close",
+    "agente.deshacer": "↶ Undo last change",
+    "agente.placeholder": "Ask for a change or a question about the site…",
+    "agente.enviar": "Send",
+    "agente.bienvenida":
+      "I can read and change any part of the site: text, topics, notes, design or code. " +
+      "Before saving anything I show you the change and you decide whether to apply it.",
+    "agente.falta-clave": "Paste your Anthropic API key. It's stored only in this browser.",
+    "agente.falta-token":
+      "Paste your GitHub token (the same one as the editor, with Contents: Read and write). It's stored only in this browser.",
+    "agente.guardar": "Save",
+    "agente.quitar-claves": "Remove my keys from this browser",
+    "agente.listando": "Looking through the site's files…",
+    "agente.leyendo": "Reading {ruta}…",
+    "agente.preparando": "Preparing the changes…",
+    "agente.propuesta": "Proposed changes",
+    "agente.aplicar": "Apply",
+    "agente.descartar": "Discard",
+    "agente.aplicando": "Saving to GitHub…",
+    "agente.aplicado": "Applied. The published page updates in 1 or 2 minutes.",
+    "agente.ver-commit": "See the commit",
+    "agente.descartado": "Discarded.",
+    "agente.tipo-nuevo": "new",
+    "agente.tipo-editado": "edited",
+    "agente.tipo-reescrito": "rewritten",
+    "agente.tipo-eliminar": "deleted",
+    "agente.ver-detalle": "Show details",
+    "agente.deshacer-confirmar": 'Undo the last change Claude applied ("{mensaje}")?',
+    "agente.deshecho": "Change undone. The published page updates in 1 or 2 minutes.",
+    "agente.deshacer-cambio":
+      "The repository changed after that commit, so I won't undo it automatically. You can revert it from GitHub.",
+    "agente.nota-deshecho": "(Note: I undid the last change you applied; those files are back to how they were before.)",
+    "agente.idioma-respuesta": "Always answer in English, clearly and briefly.",
 
     // GitHub
     "github.401": "The token isn't valid or has expired. Disconnect and paste a new one.",

@@ -109,5 +109,31 @@ const GitHub = (() => {
     return nuevo;
   }
 
-  return { repo, token, guardarToken, quitarToken, verificar, leer, shaRama, commit };
+  // Lista todos los archivos de la rama: [{ ruta, tamano }]
+  async function archivos() {
+    const datos = await api(`/git/trees/${repo().rama}?recursive=1`);
+    return datos.tree.filter((x) => x.type === "blob").map((x) => ({ ruta: x.path, tamano: x.size }));
+  }
+
+  // Deshace un commit volviendo al contenido de su commit anterior (con un commit nuevo).
+  // Solo si sigue siendo el último commit de la rama, para no pisar cambios posteriores.
+  async function revertir(sha, mensaje) {
+    const { rama } = repo();
+    const actual = await shaRama();
+    if (actual !== sha) {
+      const error = new Error(traducir("agente.deshacer-cambio"));
+      error.status = 409;
+      throw error;
+    }
+    const commitADeshacer = await api(`/git/commits/${sha}`);
+    const anterior = await api(`/git/commits/${commitADeshacer.parents[0].sha}`);
+    const nuevo = await api("/git/commits", {
+      metodo: "POST",
+      cuerpo: { message: mensaje, tree: anterior.tree.sha, parents: [actual] },
+    });
+    await api(`/git/refs/heads/${rama}`, { metodo: "PATCH", cuerpo: { sha: nuevo.sha, force: false } });
+    return nuevo;
+  }
+
+  return { repo, token, guardarToken, quitarToken, verificar, leer, shaRama, commit, archivos, revertir };
 })();
