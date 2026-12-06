@@ -149,7 +149,7 @@ html, body {
 
 /* Chat */
 .chat { border-top: 1px solid var(--borde); margin-top: 26px; }
-.chat-mensajes { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; }
+.chat-mensajes { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; }
 .mensaje { padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.5; font-size: 0.93rem; }
 .mensaje-usuario { align-self: flex-end; background: var(--primario); color: #14102a; max-width: 85%; }
 .mensaje-claude { align-self: flex-start; background: #0f1018; border: 1px solid var(--borde); max-width: 95%; }
@@ -186,3 +186,15 @@ html, body {
   #buscar { width: 100%; }
   .leyenda { display: none; }
 }
+
+/* Respuestas de Claude con formato */
+.mensaje-claude { white-space: normal; }
+.mensaje-claude > :first-child { margin-top: 0; }
+.mensaje-claude > :last-child { margin-bottom: 0; }
+.mensaje-claude p, .mensaje-claude ul, .mensaje-claude ol { margin: 6px 0; }
+.mensaje-claude ul, .mensaje-claude ol { padding-left: 20px; }
+.mensaje-claude h2, .mensaje-claude h3, .mensaje-claude h4, .mensaje-claude h5 { font-size: 1rem; margin: 12px 0 4px; }
+.mensaje-claude code { background: #1d2030; padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+.mensaje-claude pre { background: #1d2030; padding: 10px; border-radius: 8px; overflow-x: auto; }
+.mensaje-claude pre code { background: none; padding: 0; }
+.mensaje-claude blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--primario); color: var(--suave); }

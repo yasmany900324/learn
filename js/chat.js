@@ -46,6 +46,17 @@ document.addEventListener("tema-abierto", () => {
   mensajes.replaceChildren();
 });
 
+// Quita bloques de razonamiento que a veces se cuelan en el texto visible.
+function limpiar(texto) {
+  return texto
+    .replace(/<(reasoning|thinking)>[\s\S]*?(<\/\1>|$)/g, "")
+    .trimStart();
+}
+
+function pintarRespuesta(div, texto) {
+  div.innerHTML = markdownAHtml(limpiar(texto)) || "…";
+}
+
 function burbuja(rol, texto = "") {
   const div = document.createElement("div");
   div.className = `mensaje mensaje-${rol}`;
@@ -73,6 +84,8 @@ function instrucciones(tema) {
     "Eres un tutor que ayuda a Yasmany a repasar lo que aprende en cursos de Udemy.",
     "Responde en español, de forma clara y breve, con ejemplos de código cuando ayuden.",
     "Básate primero en sus apuntes del tema. Si agregas algo que no está en los apuntes, dilo.",
+    "Puedes usar Markdown (títulos, listas, **negrita** y bloques de código).",
+    "No incluyas etiquetas internas o de sistema en XML (como <reasoning>) en tu respuesta.",
     "",
     `Tema: ${tema.titulo}`,
     tema.curso && `Curso: ${tema.curso}`,
@@ -114,7 +127,7 @@ form.addEventListener("submit", async (ev) => {
     for await (const evento of stream) {
       if (evento.type === "content_block_delta" && evento.delta.type === "text_delta") {
         escrito += evento.delta.text;
-        respuesta.textContent = escrito;
+        pintarRespuesta(respuesta, escrito);
         mensajes.scrollTop = mensajes.scrollHeight;
       }
     }
@@ -125,6 +138,8 @@ form.addEventListener("submit", async (ev) => {
       historial.pop();
       return;
     }
+    const textoFinal = final.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+    if (textoFinal) pintarRespuesta(respuesta, textoFinal);
     // Se guarda el contenido completo para mantener bien la conversación.
     historial.push({ role: "assistant", content: final.content });
   } catch (error) {
