@@ -147,6 +147,19 @@
 
     <!-- Modal para agregar o editar una sección -->
     <div class="fondo-modal" id="fondo-modal" hidden></div>
+
+    <!-- Modal de confirmación (reemplaza a confirm() del navegador) -->
+    <dialog class="modal" id="modal-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+      <div class="modal-form">
+        <h2 id="confirmar-titulo" data-i18n="editor.confirmar-titulo">¿Estás seguro?</h2>
+        <p class="confirmar-texto" id="confirmar-texto"></p>
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" id="confirmar-no" data-i18n="editor.cancelar">Cancelar</button>
+          <button type="button" class="boton" id="confirmar-si" data-i18n="editor.aceptar">Aceptar</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog class="modal" id="modal-seccion" aria-labelledby="modal-seccion-titulo">
       <form class="modal-form" id="form-seccion">
         <h2 id="modal-seccion-titulo" data-i18n="editor.nueva-seccion">Nueva sección</h2>

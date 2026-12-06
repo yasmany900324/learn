@@ -153,6 +153,8 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 .modal-form h2 { margin: 0; }
 .modal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
 .modal-acciones { display: flex; justify-content: flex-end; gap: 10px; }
+.confirmar-texto { margin: 0; white-space: pre-line; color: var(--suave); }
+button.boton.boton-borrar { background: #d64545; color: #fff; }
 
 .acciones-form { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .boton-peligro { background: none; border: 1px solid #d64545; color: #d64545; border-radius: 10px; padding: 10px 16px; cursor: pointer; font: inherit; }

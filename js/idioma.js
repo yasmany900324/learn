@@ -162,6 +162,9 @@ const TEXTOS = {
     "editor.campo-seccion-en": "Nombre en inglés (opcional)",
     "editor.cancelar": "Cancelar",
     "editor.aceptar": "Aceptar",
+    "editor.confirmar-titulo": "¿Estás seguro?",
+    "editor.eliminar": "Eliminar",
+    "editor.descartar": "Descartar cambios",
 
     // Página de ejercicios de ejemplo
     "ejemplo.titulo": "Ejercicios: JavaScript moderno",
@@ -405,6 +408,9 @@ const TEXTOS = {
     "editor.campo-seccion-en": "Name in English (optional)",
     "editor.cancelar": "Cancel",
     "editor.aceptar": "OK",
+    "editor.confirmar-titulo": "Are you sure?",
+    "editor.eliminar": "Delete",
+    "editor.descartar": "Discard changes",
 
     // Example exercises page
     "ejemplo.titulo": "Exercises: Modern JavaScript",

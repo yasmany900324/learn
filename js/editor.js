@@ -39,6 +39,37 @@ function estado(texto, tipo = "info", enlace) {
   if (tipo === "ok") estado.t = setTimeout(() => (caja.hidden = true), 8000);
 }
 
+// ---------- Modales ----------
+// Se abren con show() (no showModal) para que el panel de Claude quede siempre encima.
+function mostrarModal(dialogo) {
+  $("fondo-modal").hidden = false;
+  dialogo.show();
+}
+document.querySelectorAll("dialog.modal").forEach((d) =>
+  d.addEventListener("close", () => ($("fondo-modal").hidden = !document.querySelector("dialog.modal[open]")))
+);
+$("fondo-modal").addEventListener("click", () => document.querySelectorAll("dialog.modal[open]").forEach((d) => d.close()));
+document.addEventListener("keydown", (ev) => {
+  const abierto = document.activeElement?.closest("dialog.modal[open]");
+  if (ev.key === "Escape" && abierto) abierto.close();
+});
+
+// Confirmación con modal propio. Devuelve una promesa: true si acepta, false si cancela.
+function confirmar(mensaje, { aceptar = "editor.aceptar", peligro = false } = {}) {
+  const dialogo = $("modal-confirmar");
+  $("confirmar-texto").textContent = mensaje;
+  $("confirmar-si").textContent = traducir(aceptar);
+  $("confirmar-si").classList.toggle("boton-borrar", peligro);
+  dialogo.returnValue = "";
+  mostrarModal(dialogo);
+  $("confirmar-no").focus();
+  return new Promise((resolver) =>
+    dialogo.addEventListener("close", () => resolver(dialogo.returnValue === "si"), { once: true })
+  );
+}
+$("confirmar-si").addEventListener("click", () => $("modal-confirmar").close("si"));
+$("confirmar-no").addEventListener("click", () => $("modal-confirmar").close());
+
 // ---------- Conexión ----------
 const { owner, repo } = GitHub.repo();
 $("nombre-repo").textContent = `${owner}/${repo}`;
@@ -93,8 +124,8 @@ async function cargar() {
 
 // ---------- Pestañas y lista ----------
 document.querySelectorAll(".pestana").forEach((b) =>
-  b.addEventListener("click", () => {
-    if (!confirmarSalida()) return;
+  b.addEventListener("click", async () => {
+    if (!(await confirmarSalida())) return;
     cambiarVista(b.dataset.vista);
   })
 );
@@ -114,7 +145,7 @@ function pintarLista() {
       const b = document.createElement("button");
       b.textContent = traducido(it, "titulo") || it.id;
       b.classList.toggle("activo", it.id === seleccion);
-      b.addEventListener("click", () => confirmarSalida() && abrir(it.id));
+      b.addEventListener("click", async () => (await confirmarSalida()) && abrir(it.id));
       li.append(b);
       return li;
     })
@@ -126,7 +157,7 @@ function pintarLista() {
   );
 }
 
-$("nuevo").addEventListener("click", () => confirmarSalida() && abrir(""));
+$("nuevo").addEventListener("click", async () => (await confirmarSalida()) && abrir(""));
 
 function cerrarFormularios() {
   seleccion = null;
@@ -158,8 +189,8 @@ function abrirDesdeUrl() {
 document.addEventListener("input", (ev) => {
   if (ev.target.closest(".formulario")) sinGuardar = true;
 });
-function confirmarSalida() {
-  return !sinGuardar || confirm(traducir("editor.sin-guardar"));
+async function confirmarSalida() {
+  return !sinGuardar || confirmar(traducir("editor.sin-guardar"), { aceptar: "editor.descartar", peligro: true });
 }
 addEventListener("beforeunload", (ev) => {
   if (sinGuardar) ev.preventDefault();
@@ -236,7 +267,7 @@ $("eliminar-curso").addEventListener("click", async () => {
   if (!c) return;
   const usados = temas.filter((t) => t.curso === c.id).length;
   const aviso = usados ? traducir("editor.aviso-temas", { n: usados }) : "";
-  if (!confirm(traducir("editor.confirmar-eliminar-curso", { titulo: c.titulo, aviso }))) return;
+  if (!(await confirmar(traducir("editor.confirmar-eliminar-curso", { titulo: c.titulo, aviso }), { aceptar: "editor.eliminar", peligro: true }))) return;
   const nuevos = cursos.filter((x) => x.id !== c.id);
   await guardar([{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }], `Eliminar curso: ${c.titulo}`, () => (cursos = nuevos), null);
 });
@@ -279,29 +310,19 @@ function abrirModalSeccion(i) {
   $("modal-seccion-titulo").textContent = traducir(i >= 0 ? "editor.editar-seccion" : "editor.nueva-seccion");
   f.titulo.value = s.es;
   f.tituloEn.value = s.en;
-  mostrarModal();
+  mostrarModal($("modal-seccion"));
   f.titulo.focus();
 }
 
-function eliminarSeccion(i) {
-  if (!confirm(traducir("editor.confirmar-eliminar-seccion", { titulo: secciones[i].es }))) return;
+async function eliminarSeccion(i) {
+  if (!(await confirmar(traducir("editor.confirmar-eliminar-seccion", { titulo: secciones[i].es }), { aceptar: "editor.eliminar", peligro: true }))) return;
   secciones.splice(i, 1);
   sinGuardar = true;
   pintarSecciones();
 }
 
 $("agregar-seccion").addEventListener("click", () => abrirModalSeccion(-1));
-// El modal se abre con show() (no showModal) para que el panel de Claude quede siempre encima.
-function mostrarModal() {
-  $("fondo-modal").hidden = false;
-  $("modal-seccion").show();
-}
 const cerrarModal = () => $("modal-seccion").close();
-$("modal-seccion").addEventListener("close", () => ($("fondo-modal").hidden = true));
-$("fondo-modal").addEventListener("click", cerrarModal);
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && $("modal-seccion").contains(document.activeElement)) cerrarModal();
-});
 $("cancelar-seccion").addEventListener("click", cerrarModal);
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -441,7 +462,7 @@ $("form-tema").addEventListener("submit", async (ev) => {
 $("eliminar-tema").addEventListener("click", async () => {
   const t = temas.find((x) => x.id === seleccion);
   if (!t) return;
-  if (!confirm(traducir("editor.confirmar-eliminar-tema", { titulo: t.titulo }))) return;
+  if (!(await confirmar(traducir("editor.confirmar-eliminar-tema", { titulo: t.titulo }), { aceptar: "editor.eliminar", peligro: true }))) return;
   const nuevos = temas
     .filter((x) => x.id !== t.id)
     .map((x) => ({ ...x, conexiones: (x.conexiones || []).filter((c) => c !== t.id) }));
