@@ -267,7 +267,7 @@
       "- css/estilos.css (inicio, curso y editor), css/conocimiento.css (mapa), css/editor.css.",
       "- js/idioma.js tiene TODOS los textos de la interfaz en español (es) e inglés (en). Si agregas o cambias un texto visible, ponlo en los dos idiomas y úsalo con data-i18n / data-i18n-placeholder / data-i18n-title en el HTML o con traducir(\"clave\") en JavaScript.",
       "- data/cursos.json (cursos: id, titulo, instructor, categoria, estado, urlUdemy, carpeta, descripcion, secciones, y opcionales tituloEn, categoriaEn, descripcionEn, seccionesEn).",
-      "- data/temas.json (temas: id, titulo, tituloEn, curso, etiquetas, etiquetasEn, conexiones, archivo, archivoEn).",
+      "- data/temas.json (temas: id, titulo, tituloEn, curso, padre, etiquetas, etiquetasEn, conexiones, archivo, archivoEn). \"padre\" es el id del tema dentro de cuyo submapa aparece; sin padre, el tema está en el mapa principal. No crees ciclos.",
       "- conocimiento/<id>.md son los apuntes en español y conocimiento/en/<id>.md en inglés (Markdown).",
       "",
       "Reglas:",

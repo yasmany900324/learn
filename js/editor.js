@@ -12,7 +12,8 @@ let seleccion = null; // id del elemento abierto, o "" si es nuevo
 let sinGuardar = false;
 
 // ---------- Utilidades ----------
-const aJson = (datos) => JSON.stringify(datos, null, 2) + "\n";
+// "_nivel" es solo para pintar la lista; no se guarda.
+const aJson = (datos) => JSON.stringify(datos, (k, v) => (k === "_nivel" ? undefined : v), 2) + "\n";
 const slug = (t) =>
   t
     .toLowerCase()
@@ -137,13 +138,48 @@ function cambiarVista(v) {
   pintarLista();
 }
 
+// Temas en orden de árbol: cada tema seguido de los de su submapa, con su profundidad.
+function temasEnArbol() {
+  const ids = new Set(temas.map((t) => t.id));
+  const padreDe = (t) => (t.padre && ids.has(t.padre) && t.padre !== t.id ? t.padre : null);
+  const resultado = [];
+  const visitar = (padre, nivel) =>
+    temas
+      .filter((t) => padreDe(t) === padre && !resultado.includes(t))
+      .forEach((t) => {
+        resultado.push(t);
+        t._nivel = nivel;
+        visitar(t.id, nivel + 1);
+      });
+  visitar(null, 0);
+  temas.filter((t) => !resultado.includes(t)).forEach((t) => resultado.push(Object.assign(t, { _nivel: 0 }))); // por si hay un ciclo
+  return resultado;
+}
+
+// Ids del tema y de todo lo que está dentro de su submapa (para no crear ciclos).
+function conDescendientes(id) {
+  const ids = new Set([id]);
+  let crecio = true;
+  while (crecio) {
+    crecio = false;
+    temas.forEach((t) => {
+      if (t.padre && ids.has(t.padre) && !ids.has(t.id)) {
+        ids.add(t.id);
+        crecio = true;
+      }
+    });
+  }
+  return ids;
+}
+
 function pintarLista() {
-  const items = vista === "cursos" ? cursos : temas;
+  const items = vista === "cursos" ? cursos : temasEnArbol();
   $("lista").replaceChildren(
     ...items.map((it) => {
       const li = document.createElement("li");
+      if (it._nivel) li.style.paddingLeft = `${it._nivel * 14}px`;
       const b = document.createElement("button");
-      b.textContent = traducido(it, "titulo") || it.id;
+      b.textContent = (it._nivel ? "↳ " : "") + (traducido(it, "titulo") || it.id);
       b.classList.toggle("activo", it.id === seleccion);
       b.addEventListener("click", async () => (await confirmarSalida()) && abrir(it.id));
       li.append(b);
@@ -356,6 +392,21 @@ async function abrirTema(id) {
   );
   f.curso.value = t.curso || "";
 
+  // "Dentro de": cualquier tema menos él mismo y los que ya están dentro de él.
+  const excluidos = id ? conDescendientes(id) : new Set();
+  $("select-padre").replaceChildren(
+    Object.assign(document.createElement("option"), { value: "", textContent: traducir("editor.mapa-principal") }),
+    ...temasEnArbol()
+      .filter((o) => !excluidos.has(o.id))
+      .map((o) =>
+        Object.assign(document.createElement("option"), {
+          value: o.id,
+          textContent: "  ".repeat(o._nivel) + traducido(o, "titulo"),
+        })
+      )
+  );
+  f.padre.value = t.padre && !excluidos.has(t.padre) ? t.padre : "";
+
   // Conexiones: se muestran en los dos sentidos
   const conectados = new Set([
     ...(t.conexiones || []),
@@ -425,6 +476,7 @@ $("form-tema").addEventListener("submit", async (ev) => {
     id,
     titulo: f.titulo.value.trim(),
     curso: f.curso.value,
+    ...(f.padre.value ? { padre: f.padre.value } : {}),
     etiquetas: f.etiquetas.value.split(",").map((e) => e.trim()).filter(Boolean),
     conexiones: marcados,
     archivo: anterior?.archivo || `conocimiento/${id}.md`,
@@ -463,9 +515,14 @@ $("eliminar-tema").addEventListener("click", async () => {
   const t = temas.find((x) => x.id === seleccion);
   if (!t) return;
   if (!(await confirmar(traducir("editor.confirmar-eliminar-tema", { titulo: t.titulo }), { aceptar: "editor.eliminar", peligro: true }))) return;
+  // Los temas de su submapa pasan al mapa donde estaba este tema.
   const nuevos = temas
     .filter((x) => x.id !== t.id)
-    .map((x) => ({ ...x, conexiones: (x.conexiones || []).filter((c) => c !== t.id) }));
+    .map((x) => ({
+      ...x,
+      ...(x.padre === t.id ? { padre: t.padre } : {}),
+      conexiones: (x.conexiones || []).filter((c) => c !== t.id),
+    }));
   await guardar(
     [
       { ruta: RUTA_TEMAS, contenido: aJson(nuevos) },

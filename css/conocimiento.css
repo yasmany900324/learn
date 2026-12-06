@@ -297,3 +297,27 @@ html, body {
 .chat-form .boton-dictado:hover { color: var(--texto); }
 .chat-form .boton-dictado.grabando { background: #e5484d; border-color: #e5484d; color: #fff; animation: dictado-latido 1.2s infinite; }
 @keyframes dictado-latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); } }
+
+/* Submapas: anillo en los temas que tienen uno, migas de pan y botón del panel */
+.nodo .anillo {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  filter: none;
+}
+.nodo:hover .anillo, .nodo:focus .anillo { stroke: #fff; stroke-width: 2; }
+.migas { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.9rem; color: var(--suave); }
+.migas[hidden] { display: none; }
+.migas button {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; color: var(--primario); text-decoration: underline;
+}
+.migas strong { color: var(--texto); font-weight: 600; }
+.migas .separador { opacity: 0.6; }
+.ver-submapa {
+  border: 1px solid var(--borde); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  background: var(--superficie); color: var(--primario); font: inherit; font-size: 0.9rem;
+}
+.ver-submapa:hover { border-color: var(--primario); }
+#grafo { transition: none; }

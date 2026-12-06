@@ -10,13 +10,14 @@
   <header class="barra-superior">
     <a href="index.html" class="volver"><svg class="icono-volver" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> <span data-i18n="comun.mis-cursos">Mis cursos</span></a>
     <h1 data-i18n="mapa.titulo-pagina">What I Know</h1>
+    <nav class="migas" id="migas" hidden aria-label="Ubicación en el mapa" data-i18n-aria-label="mapa.migas"></nav>
     <input type="search" id="buscar" placeholder="Buscar tema o etiqueta..." aria-label="Buscar tema" data-i18n-placeholder="mapa.buscar" data-i18n-aria-label="mapa.buscar-aria" />
     <div data-selector-idioma></div>
   </header>
 
   <svg id="grafo" aria-label="Mapa de temas" data-i18n-aria-label="mapa.grafo"></svg>
   <div class="leyenda" id="leyenda"></div>
-  <p class="pista" data-i18n="mapa.pista">Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.</p>
+  <p class="pista" data-i18n="mapa.pista">Arrastra los nodos, haz clic en un tema para abrirlo y usa la rueda para hacer zoom. En los temas con anillo, acércate para entrar a su submapa.</p>
 
   <aside class="panel-tema" id="panel" aria-hidden="true">
     <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)" data-i18n-aria-label="mapa.tirador" data-i18n-title="mapa.tirador-title"></div>
@@ -30,6 +31,7 @@
     <article class="markdown" id="panel-contenido"></article>
 
     <p><a class="editar-tema" id="editar-tema" href="editor.html" data-i18n="mapa.editar">✎ Editar este tema</a></p>
+    <p><button type="button" class="ver-submapa" id="ver-submapa" hidden></button></p>
     <div class="relacionados">
       <h3 data-i18n="mapa.relacionados">Relacionados</h3>
       <div id="panel-relacionados"></div>

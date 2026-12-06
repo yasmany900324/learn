@@ -1,9 +1,15 @@
 // "What I Know": mapa de temas como una red de nodos conectados.
 // Sin librerías: simulación de fuerzas sencilla dibujada en SVG.
+//
+// Submapas: un tema con "padre" aparece dentro del mapa de ese tema, no en el principal.
+// Acercarse con la rueda a un nodo con anillo (o doble clic) entra a su submapa;
+// alejarse vuelve al mapa de arriba. Las migas de pan de la barra superior también navegan.
 
 const svg = document.getElementById("grafo");
 const NS = "http://www.w3.org/2000/svg";
 const PALETA = ["#a685ff", "#4fd1c5", "#f6ad55", "#f687b3", "#68d391", "#63b3ed", "#fc8181", "#faf089"];
+const ZOOM_ENTRAR = 2.5; // al acercarse más que esto sobre un nodo con submapa, se entra
+const ZOOM_SALIR = 0.45; // al alejarse más que esto dentro de un submapa, se sube un nivel
 
 // ---------- Datos ----------
 const cursoPorId = Object.fromEntries(CURSOS.map((c) => [c.id, c]));
@@ -11,27 +17,31 @@ const idsCurso = [...new Set(TEMAS.map((t) => t.curso || "otros"))];
 const colorDe = (t) => PALETA[idsCurso.indexOf(t.curso || "otros") % PALETA.length];
 
 const temaPorId = Object.fromEntries(TEMAS.map((t) => [t.id, t]));
-const enlaces = [];
+// Nivel de un tema: el id de su padre, o null si está en el mapa principal (o su padre ya no existe).
+const nivelDe = (t) => (t?.padre && temaPorId[t.padre] && t.padre !== t.id ? t.padre : null);
+const hijosDe = (id) => TEMAS.filter((t) => nivelDe(t) === id);
+const descendientesDe = (id) => hijosDe(id).flatMap((h) => [h, ...descendientesDe(h.id)]);
+// Cadena de niveles desde el principal hasta "id" (sin repetir, por si hubiera un ciclo).
+function rutaHasta(id) {
+  const ruta = [];
+  for (let actual = id; actual && !ruta.includes(actual); actual = nivelDe(temaPorId[actual])) ruta.unshift(actual);
+  return ruta;
+}
+
+// Todas las conexiones (para "Relacionados" y el chat, aunque estén en otro nivel).
+const enlacesTodos = [];
 const vistos = new Set();
 TEMAS.forEach((t) =>
   (t.conexiones || []).forEach((otro) => {
     const clave = [t.id, otro].sort().join("|");
     if (temaPorId[otro] && !vistos.has(clave)) {
       vistos.add(clave);
-      enlaces.push({ a: t.id, b: otro });
+      enlacesTodos.push({ a: t.id, b: otro });
     }
   })
 );
 const vecinos = (id) =>
-  enlaces.flatMap((e) => (e.a === id ? [e.b] : e.b === id ? [e.a] : []));
-
-// ---------- Nodos con posición inicial en círculo ----------
-const nodos = TEMAS.map((t, i) => {
-  const ang = (i / TEMAS.length) * Math.PI * 2;
-  const grado = vecinos(t.id).length;
-  return { tema: t, x: Math.cos(ang) * 220, y: Math.sin(ang) * 220, vx: 0, vy: 0, r: 16 + grado * 4 };
-});
-const nodoPorId = Object.fromEntries(nodos.map((n) => [n.tema.id, n]));
+  enlacesTodos.flatMap((e) => (e.a === id ? [e.b] : e.b === id ? [e.a] : []));
 
 // ---------- Dibujo ----------
 const capa = document.createElementNS(NS, "g");
@@ -48,18 +58,66 @@ svg.insertAdjacentHTML(
    </filter></defs>`
 );
 
-enlaces.forEach((e) => {
-  e.linea = document.createElementNS(NS, "line");
-  e.linea.setAttribute("class", "enlace");
-  capaEnlaces.append(e.linea);
-});
+// Lo que se ve en el nivel actual
+let nivel = null; // null = mapa principal; si no, id del tema cuyo submapa se ve
+let nodos = [];
+let nodoPorId = {};
+let enlaces = [];
 
-nodos.forEach((n) => {
+function construirNivel(id) {
+  nivel = id;
+  capaEnlaces.replaceChildren();
+  capaNodos.replaceChildren();
+
+  const visibles = TEMAS.filter((t) => nivelDe(t) === id);
+  const ids = new Set(visibles.map((t) => t.id));
+  enlaces = enlacesTodos.filter((e) => ids.has(e.a) && ids.has(e.b)).map((e) => ({ ...e }));
+  const grado = (tid) => enlaces.filter((e) => e.a === tid || e.b === tid).length;
+
+  // Posición inicial en círculo
+  nodos = visibles.map((t, i) => {
+    const ang = (i / visibles.length) * Math.PI * 2;
+    const radio = visibles.length > 1 ? 220 : 0;
+    return { tema: t, x: Math.cos(ang) * radio, y: Math.sin(ang) * radio, vx: 0, vy: 0, r: 16 + grado(t.id) * 4, hijos: hijosDe(t.id).length };
+  });
+  nodoPorId = Object.fromEntries(nodos.map((n) => [n.tema.id, n]));
+
+  enlaces.forEach((e) => {
+    e.linea = document.createElementNS(NS, "line");
+    e.linea.setAttribute("class", "enlace");
+    capaEnlaces.append(e.linea);
+  });
+  nodos.forEach(dibujarNodo);
+
+  energia = 1;
+  pintarMigas();
+  document.getElementById("buscar").dispatchEvent(new Event("input"));
+
+  // El nivel queda en la URL (?mapa=id) para poder volver a él.
+  const url = new URL(location.href);
+  if (id) url.searchParams.set("mapa", id);
+  else url.searchParams.delete("mapa");
+  history.replaceState(null, "", url);
+}
+
+function dibujarNodo(n) {
   const g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "nodo");
+  g.setAttribute("class", n.hijos ? "nodo con-submapa" : "nodo");
   g.setAttribute("tabindex", "0");
   g.setAttribute("role", "button");
-  g.setAttribute("aria-label", traducido(n.tema, "titulo"));
+  const titulo = traducido(n.tema, "titulo");
+  const ayudaSubmapa = n.hijos ? traducir("mapa.tiene-submapa", { n: n.hijos }) : "";
+  g.setAttribute("aria-label", n.hijos ? `${titulo}. ${ayudaSubmapa}` : titulo);
+
+  // Los temas con submapa llevan un anillo punteado alrededor.
+  if (n.hijos) {
+    const anillo = document.createElementNS(NS, "circle");
+    anillo.setAttribute("class", "anillo");
+    anillo.setAttribute("r", n.r + 8);
+    const ayuda = document.createElementNS(NS, "title");
+    ayuda.textContent = ayudaSubmapa;
+    g.append(ayuda, anillo);
+  }
 
   const c = document.createElementNS(NS, "circle");
   c.setAttribute("r", n.r);
@@ -67,20 +125,22 @@ nodos.forEach((n) => {
   c.setAttribute("filter", "url(#brillo)");
 
   const txt = document.createElementNS(NS, "text");
-  txt.textContent = traducido(n.tema, "titulo");
-  txt.setAttribute("y", n.r + 18);
+  txt.textContent = titulo;
+  txt.setAttribute("y", n.r + (n.hijos ? 26 : 18));
 
   g.append(c, txt);
   capaNodos.append(g);
   n.g = g;
+  if (temaAbierto?.id === n.tema.id) g.classList.add("seleccionado");
 
   g.addEventListener("pointerdown", (ev) => empezarArrastre(ev, n));
   g.addEventListener("mouseenter", () => resaltar(n.tema.id));
   g.addEventListener("mouseleave", () => resaltar(null));
+  g.addEventListener("dblclick", () => n.hijos && irA(n.tema.id, "entrar"));
   g.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" || ev.key === " ") abrirTema(n.tema.id);
   });
-});
+}
 
 function resaltar(id) {
   const cerca = id ? new Set([id, ...vecinos(id)]) : null;
@@ -88,6 +148,32 @@ function resaltar(id) {
   enlaces.forEach((e) =>
     e.linea.classList.toggle("activo", !!id && (e.a === id || e.b === id))
   );
+}
+
+// ---------- Migas de pan (Mapa principal › Tema › Subtema) ----------
+function pintarMigas() {
+  const migas = document.getElementById("migas");
+  migas.hidden = !nivel;
+  if (!nivel) return migas.replaceChildren();
+  const ruta = rutaHasta(nivel);
+  const boton = (texto, destino) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = texto;
+    b.addEventListener("click", () => irA(destino, "salir"));
+    return b;
+  };
+  const partes = [boton(traducir("mapa.principal"), null)];
+  ruta.forEach((id, i) => {
+    const titulo = traducido(temaPorId[id], "titulo");
+    partes.push(Object.assign(document.createElement("span"), { className: "separador", textContent: "›" }));
+    if (i === ruta.length - 1) {
+      partes.push(Object.assign(document.createElement("strong"), { textContent: titulo }));
+    } else {
+      partes.push(boton(titulo, id));
+    }
+  });
+  migas.replaceChildren(...partes);
 }
 
 // ---------- Simulación de fuerzas ----------
@@ -185,14 +271,105 @@ svg.addEventListener(
   "wheel",
   (ev) => {
     ev.preventDefault();
+    if (transicion) return;
     const factor = ev.deltaY < 0 ? 1.1 : 0.9;
-    const k = Math.min(3, Math.max(0.3, vista.k * factor));
+    const k = Math.min(4, Math.max(0.3, vista.k * factor));
     vista.x = ev.clientX - ((ev.clientX - vista.x) * k) / vista.k;
     vista.y = ev.clientY - ((ev.clientY - vista.y) * k) / vista.k;
     vista.k = k;
+
+    if (ev.deltaY < 0 && vista.k >= ZOOM_ENTRAR) {
+      const destino = nodoConSubmapaCerca(ev);
+      if (destino) irA(destino.tema.id, "entrar");
+    } else if (ev.deltaY > 0 && vista.k <= ZOOM_SALIR && nivel) {
+      irA(nivelDe(temaPorId[nivel]), "salir");
+    }
   },
   { passive: false }
 );
+
+// El nodo con submapa bajo el cursor o, si no hay, el más cercano al centro de la pantalla.
+function nodoConSubmapaCerca(ev) {
+  const conSubmapa = nodos.filter((n) => n.hijos);
+  const cerca = (p, margen) =>
+    conSubmapa
+      .map((n) => ({ n, d: Math.hypot(n.x - p.x, n.y - p.y) }))
+      .filter(({ n, d }) => d <= n.r + margen)
+      .sort((a, b) => a.d - b.d)[0]?.n;
+  const centro = { x: (innerWidth / 2 - vista.x) / vista.k, y: (innerHeight / 2 - vista.y) / vista.k };
+  return cerca(aMundo(ev), 30) || cerca(centro, 120 / vista.k);
+}
+
+// ---------- Cambiar de nivel con animación ----------
+let transicion = false;
+let pendiente; // nivel pedido mientras había una animación en curso
+
+function animar(ms, alPaso) {
+  return new Promise((listo) => {
+    const inicio = performance.now();
+    const cuadro = (ahora) => {
+      const p = Math.min(1, (ahora - inicio) / ms);
+      alPaso(p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2); // suave al empezar y al terminar
+      p < 1 ? requestAnimationFrame(cuadro) : listo();
+    };
+    requestAnimationFrame(cuadro);
+  });
+}
+
+// Centra la cámara en el punto (cx, cy) del mundo con zoom k.
+function centrarEn(cx, cy, k) {
+  vista.k = k;
+  vista.x = innerWidth / 2 - cx * k;
+  vista.y = innerHeight / 2 - cy * k;
+}
+
+// modo: "entrar" (zoom hacia el nodo), "salir" (zoom hacia afuera) o "directo" (sin animación).
+async function irA(destino, modo = "directo") {
+  destino = destino || null;
+  if (transicion) {
+    pendiente = destino; // se aplica al terminar la animación actual
+    return;
+  }
+  if (destino === nivel) return;
+  if (destino && !hijosDe(destino).length) return;
+  const anterior = nivel;
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (sinMovimiento) modo = "directo";
+
+  if (modo === "directo") {
+    construirNivel(destino);
+    centrarEn(0, 0, 1);
+    return;
+  }
+
+  transicion = true;
+  // 1) Acercarse al nodo (o alejarse) mientras el mapa actual se desvanece.
+  const desde = { ...vista };
+  const foco = modo === "entrar" ? nodoPorId[destino] : null;
+  const c = foco || { x: (innerWidth / 2 - desde.x) / desde.k, y: (innerHeight / 2 - desde.y) / desde.k };
+  const kFin = modo === "entrar" ? 9 : desde.k * 0.4;
+  await animar(350, (e) => {
+    centrarEn(c.x, c.y, desde.k + (kFin - desde.k) * e);
+    svg.style.opacity = 1 - e;
+  });
+
+  // 2) Dibujar el otro nivel y llegar a la vista normal mientras aparece.
+  construirNivel(destino);
+  const volverA = modo === "salir" ? nodoPorId[rutaHasta(anterior)[rutaHasta(destino).length]] : null;
+  const kIni = modo === "entrar" ? 0.3 : 3;
+  const c0 = volverA ? { x: volverA.x, y: volverA.y } : { x: 0, y: 0 };
+  await animar(420, (e) => {
+    centrarEn(c0.x * (1 - e), c0.y * (1 - e), kIni + (1 - kIni) * e);
+    svg.style.opacity = e;
+  });
+  svg.style.opacity = "";
+  transicion = false;
+  if (pendiente !== undefined) {
+    const siguiente = pendiente;
+    pendiente = undefined;
+    irA(siguiente);
+  }
+}
 
 // ---------- Leyenda y buscador ----------
 const leyenda = document.getElementById("leyenda");
@@ -203,12 +380,16 @@ idsCurso.forEach((id, i) => {
   leyenda.append(item);
 });
 
+// Un nodo queda encendido si coincide él o algún tema de su submapa.
+const textoDe = (t) =>
+  [t.titulo, t.tituloEn, ...(t.etiquetas || []), ...(t.etiquetasEn || []), cursoPorId[t.curso]?.titulo, cursoPorId[t.curso]?.tituloEn]
+    .join(" ")
+    .toLowerCase();
 document.getElementById("buscar").addEventListener("input", (ev) => {
   const q = ev.target.value.trim().toLowerCase();
   nodos.forEach((n) => {
-    const t = n.tema;
-    const texto = [t.titulo, t.tituloEn, ...(t.etiquetas || []), ...(t.etiquetasEn || []), cursoPorId[t.curso]?.titulo, cursoPorId[t.curso]?.tituloEn].join(" ").toLowerCase();
-    n.g.classList.toggle("apagado", !!q && !texto.includes(q));
+    const coincide = [n.tema, ...descendientesDe(n.tema.id)].some((t) => textoDe(t).includes(q));
+    n.g.classList.toggle("apagado", !!q && !coincide);
   });
 });
 
@@ -221,6 +402,7 @@ async function abrirTema(id) {
   const t = temaPorId[id];
   if (!t) return;
   temaAbierto = t;
+  if (nivelDe(t) !== nivel) irA(nivelDe(t));
   history.replaceState(null, "", `#${id}`);
   nodos.forEach((n) => n.g.classList.toggle("seleccionado", n.tema.id === id));
 
@@ -231,6 +413,11 @@ async function abrirTema(id) {
   );
 
   document.getElementById("editar-tema").href = `editor.html#tema=${encodeURIComponent(id)}`;
+  const verSubmapa = document.getElementById("ver-submapa");
+  const cuantos = hijosDe(id).length;
+  verSubmapa.hidden = !cuantos;
+  verSubmapa.textContent = traducir("mapa.ver-submapa", { n: cuantos });
+  verSubmapa.onclick = () => irA(id, nodoPorId[id] ? "entrar" : "directo");
   const rel = document.getElementById("panel-relacionados");
   rel.replaceChildren(
     ...vecinos(id).map((v) => {
@@ -312,6 +499,8 @@ addEventListener("resize", () => {
   vista.y = innerHeight / 2;
 });
 
+const nivelInicial = new URLSearchParams(location.search).get("mapa");
+construirNivel(nivelInicial && hijosDe(nivelInicial).length ? nivelInicial : null);
 requestAnimationFrame(paso);
 if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
 
