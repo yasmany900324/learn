@@ -19,6 +19,14 @@
   <div class="leyenda" id="leyenda"></div>
   <p class="pista" data-i18n="mapa.pista">Arrastra los nodos, haz clic en un tema para abrirlo y usa la rueda para hacer zoom. En los temas con anillo, acércate para entrar a su submapa.</p>
 
+  <aside class="panel-busqueda" id="panel-busqueda" hidden aria-labelledby="busqueda-titulo">
+    <div class="busqueda-cabecera">
+      <h2 id="busqueda-titulo"></h2>
+      <button type="button" id="cerrar-busqueda" aria-label="Cerrar resultados" title="Cerrar" data-i18n-aria-label="mapa.cerrar-resultados" data-i18n-title="mapa.cerrar">×</button>
+    </div>
+    <div class="arbol-busqueda" id="arbol-busqueda"></div>
+  </aside>
+
   <aside class="panel-tema" id="panel" aria-hidden="true">
     <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)" data-i18n-aria-label="mapa.tirador" data-i18n-title="mapa.tirador-title"></div>
     <div class="panel-scroll">

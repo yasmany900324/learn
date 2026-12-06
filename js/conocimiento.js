@@ -317,9 +317,10 @@ function animar(ms, alPaso) {
 }
 
 // Centra la cámara en el punto (cx, cy) del mundo con zoom k.
-function centrarEn(cx, cy, k) {
+// centroX: punto de la pantalla donde queda (por defecto, el centro).
+function centrarEn(cx, cy, k, centroX = innerWidth / 2) {
   vista.k = k;
-  vista.x = innerWidth / 2 - cx * k;
+  vista.x = centroX - cx * k;
   vista.y = innerHeight / 2 - cy * k;
 }
 
@@ -387,10 +388,98 @@ const textoDe = (t) =>
     .toLowerCase();
 document.getElementById("buscar").addEventListener("input", (ev) => {
   const q = ev.target.value.trim().toLowerCase();
+  if (ev.isTrusted) busquedaCerrada = false; // solo si lo escribió el usuario
   nodos.forEach((n) => {
     const coincide = [n.tema, ...descendientesDe(n.tema.id)].some((t) => textoDe(t).includes(q));
     n.g.classList.toggle("apagado", !!q && !coincide);
   });
+  pintarArbol(q);
+});
+
+// ---------- Panel de resultados: árbol de niveles cuyas hojas son los temas encontrados ----------
+const panelBusqueda = document.getElementById("panel-busqueda");
+const arbolBusqueda = document.getElementById("arbol-busqueda");
+let busquedaCerrada = false;
+let resultadoActivo = null;
+
+function pintarArbol(q) {
+  panelBusqueda.hidden = !q || busquedaCerrada;
+  document.body.classList.toggle("con-busqueda", !panelBusqueda.hidden);
+  if (!q) return arbolBusqueda.replaceChildren();
+
+  const resultados = new Set(TEMAS.filter((t) => textoDe(t).includes(q)).map((t) => t.id));
+  const mostrar = new Set([...resultados].flatMap((id) => rutaHasta(id))); // resultados y sus padres
+  document.getElementById("busqueda-titulo").textContent = traducir("mapa.resultados", { n: resultados.size });
+  if (!resultados.size) {
+    return arbolBusqueda.replaceChildren(
+      Object.assign(document.createElement("p"), { className: "ayuda", textContent: traducir("mapa.sin-resultados") })
+    );
+  }
+
+  const boton = (texto, clase, alClic, color) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = clase;
+    if (color) b.innerHTML = `<i style="background:${color}"></i>`;
+    b.append(texto);
+    b.addEventListener("click", alClic);
+    return b;
+  };
+  // "vistos" evita vueltas infinitas si hubiera un ciclo de padres.
+  const rama = (padre, vistos) => {
+    const ul = document.createElement("ul");
+    TEMAS.filter((t) => nivelDe(t) === padre && mostrar.has(t.id) && !vistos.has(t.id)).forEach((t) => {
+      const li = document.createElement("li");
+      const b = boton(traducido(t, "titulo"), resultados.has(t.id) ? "resultado" : "camino", () => irANodo(t.id), colorDe(t));
+      b.classList.toggle("activo", t.id === resultadoActivo);
+      li.append(b);
+      const sub = rama(t.id, new Set([...vistos, t.id]));
+      if (sub.children.length) li.append(sub);
+      ul.append(li);
+    });
+    return ul;
+  };
+
+  const raiz = document.createElement("ul");
+  const li = document.createElement("li");
+  li.append(boton(traducir("mapa.principal"), "camino raiz", () => irA(null, "salir")), rama(null, new Set()));
+  raiz.append(li);
+  arbolBusqueda.replaceChildren(raiz);
+}
+
+// Va al nivel donde está el tema, centra la cámara en su nodo y lo hace destellar.
+async function irANodo(id) {
+  const t = temaPorId[id];
+  if (!t || transicion) return;
+  resultadoActivo = id;
+  if (nivelDe(t) !== nivel) await irA(nivelDe(t));
+  else pintarArbol(document.getElementById("buscar").value.trim().toLowerCase());
+  const n = nodoPorId[id];
+  if (!n) return;
+
+  nodos.forEach((m) => m.g.classList.remove("encontrado"));
+  void n.g.getBoundingClientRect(); // reinicia la animación si se vuelve a pedir el mismo nodo
+  n.g.classList.add("encontrado");
+
+  // Se centra en la parte del mapa que no tapa el panel de resultados.
+  const centroX = (innerWidth - (panelBusqueda.hidden ? 0 : panelBusqueda.offsetWidth + 16)) / 2;
+  const desde = { ...vista };
+  const c0 = { x: (centroX - desde.x) / desde.k, y: (innerHeight / 2 - desde.y) / desde.k };
+  const k = Math.min(2, Math.max(1.3, desde.k));
+  const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 550;
+  await animar(ms, (e) =>
+    centrarEn(c0.x + (n.x - c0.x) * e, c0.y + (n.y - c0.y) * e, desde.k + (k - desde.k) * e, centroX)
+  );
+}
+
+document.getElementById("cerrar-busqueda").addEventListener("click", () => {
+  busquedaCerrada = true;
+  pintarArbol("");
+});
+// Al volver al buscador con texto, el panel reaparece.
+document.getElementById("buscar").addEventListener("focus", (ev) => {
+  busquedaCerrada = false;
+  pintarArbol(ev.target.value.trim().toLowerCase());
 });
 
 // ---------- Panel del tema ----------

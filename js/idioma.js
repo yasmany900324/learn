@@ -80,6 +80,9 @@ const TEXTOS = {
     "mapa.migas": "Ubicación en el mapa",
     "mapa.tiene-submapa": "Tiene un submapa con {n} temas. Acércate con la rueda o haz doble clic para entrar.",
     "mapa.ver-submapa": "Ver su mapa ({n} temas)",
+    "mapa.resultados": "Resultados ({n})",
+    "mapa.sin-resultados": "No hay temas que coincidan.",
+    "mapa.cerrar-resultados": "Cerrar resultados",
     "mapa.cargando": "Cargando apuntes...",
     "mapa.error-apuntes":
       "No pude cargar <code>{archivo}</code>. Si abriste la página con doble clic, ábrela con un " +
@@ -336,6 +339,9 @@ const TEXTOS = {
     "mapa.migas": "Location in the map",
     "mapa.tiene-submapa": "Has a submap with {n} topics. Zoom in with the wheel or double-click to enter.",
     "mapa.ver-submapa": "See its map ({n} topics)",
+    "mapa.resultados": "Results ({n})",
+    "mapa.sin-resultados": "No topics match.",
+    "mapa.cerrar-resultados": "Close results",
     "mapa.cargando": "Loading notes...",
     "mapa.error-apuntes":
       "Couldn't load <code>{archivo}</code>. If you opened the page by double-clicking, open it with a " +
