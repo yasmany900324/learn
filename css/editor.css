@@ -133,8 +133,14 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 .boton-icono:hover { border-color: var(--primario); color: var(--primario); }
 .boton-icono.peligro:hover { border-color: #d64545; color: #d64545; }
 
-/* Modal */
+/* Modal (z-index menor que el panel de Claude, que usa 50) */
+.fondo-modal { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.45); }
 .modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  z-index: 45;
   border: 0;
   border-radius: 14px;
   padding: 22px;
@@ -143,7 +149,6 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
   color: var(--texto);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
 }
-.modal::backdrop { background: rgba(0, 0, 0, 0.45); }
 .modal-form { display: flex; flex-direction: column; gap: 14px; }
 .modal-form h2 { margin: 0; }
 .modal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }

@@ -279,7 +279,7 @@ function abrirModalSeccion(i) {
   $("modal-seccion-titulo").textContent = traducir(i >= 0 ? "editor.editar-seccion" : "editor.nueva-seccion");
   f.titulo.value = s.es;
   f.tituloEn.value = s.en;
-  $("modal-seccion").showModal();
+  mostrarModal();
   f.titulo.focus();
 }
 
@@ -291,7 +291,18 @@ function eliminarSeccion(i) {
 }
 
 $("agregar-seccion").addEventListener("click", () => abrirModalSeccion(-1));
-$("cancelar-seccion").addEventListener("click", () => $("modal-seccion").close());
+// El modal se abre con show() (no showModal) para que el panel de Claude quede siempre encima.
+function mostrarModal() {
+  $("fondo-modal").hidden = false;
+  $("modal-seccion").show();
+}
+const cerrarModal = () => $("modal-seccion").close();
+$("modal-seccion").addEventListener("close", () => ($("fondo-modal").hidden = true));
+$("fondo-modal").addEventListener("click", cerrarModal);
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && $("modal-seccion").contains(document.activeElement)) cerrarModal();
+});
+$("cancelar-seccion").addEventListener("click", cerrarModal);
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = ev.target;
@@ -300,7 +311,7 @@ $("form-seccion").addEventListener("submit", (ev) => {
   if (seccionEditando >= 0) secciones[seccionEditando] = s;
   else secciones.push(s);
   sinGuardar = true;
-  $("modal-seccion").close();
+  cerrarModal();
   pintarSecciones();
 });
 
