@@ -14,7 +14,7 @@ const TEXTOS = {
     "estado.pendiente": "Pendiente",
     "estado.en-curso": "En curso",
     "estado.completado": "Completado",
-    "comun.mis-cursos": "← Mis cursos",
+    "comun.mis-cursos": "Mis cursos",
     "comun.lo-que-se": "Lo que sé",
     "datos.error":
       "No pude cargar los datos. Abre la página desde GitHub Pages o con un servidor local " +
@@ -45,7 +45,7 @@ const TEXTOS = {
 
     // Curso
     "curso.titulo-pagina": "Curso",
-    "curso.volver": "← Todos los cursos",
+    "curso.volver": "Todos los cursos",
     "curso.editar": "✎ Editar este curso",
     "curso.secciones": "Secciones",
     "curso.apuntes": "Mis apuntes",
@@ -242,7 +242,7 @@ const TEXTOS = {
     "estado.pendiente": "Not started",
     "estado.en-curso": "In progress",
     "estado.completado": "Completed",
-    "comun.mis-cursos": "← My courses",
+    "comun.mis-cursos": "My courses",
     "comun.lo-que-se": "What I Know",
     "datos.error":
       "Couldn't load the data. Open the page from GitHub Pages or with a local server " +
@@ -273,7 +273,7 @@ const TEXTOS = {
 
     // Course
     "curso.titulo-pagina": "Course",
-    "curso.volver": "← All courses",
+    "curso.volver": "All courses",
     "curso.editar": "✎ Edit this course",
     "curso.secciones": "Sections",
     "curso.apuntes": "My notes",

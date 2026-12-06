@@ -52,6 +52,7 @@ body {
 .cabecera-curso { padding: 28px 0; }
 .volver { color: #fff; text-decoration: none; opacity: 0.85; font-size: 0.95rem; }
 .volver:hover { opacity: 1; text-decoration: underline; }
+.icono-volver { vertical-align: -3px; }
 
 .resumen { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
 .dato {

@@ -53,6 +53,7 @@ html, body {
 }
 .volver { color: var(--suave); text-decoration: none; font-size: 0.95rem; }
 .volver:hover { color: var(--texto); }
+.icono-volver { vertical-align: -3px; }
 #buscar {
   margin-left: auto;
   width: min(320px, 40vw);
