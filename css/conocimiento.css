@@ -227,3 +227,46 @@ html, body {
 .panel-tema { max-width: 100vw; }
 
 .panel-scroll { position: relative; height: 100%; overflow-y: auto; padding: 26px 26px 40px; }
+
+/* Botones minimizar / cerrar */
+.panel-botones { position: absolute; top: 12px; right: 14px; display: flex; gap: 4px; z-index: 3; }
+.panel-botones button {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: none;
+  border: 0;
+  color: var(--suave);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.panel-botones button:hover { background: rgba(255, 255, 255, 0.08); color: var(--texto); }
+
+/* Pestaña para volver a abrir el panel minimizado */
+.pestana {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 9;
+  max-width: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+}
+.pestana:hover { border-color: var(--primario); }
+.pestana span:first-child { color: var(--primario); font-weight: 700; }
+
+.chat-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.chat-titulo .enlace { font-size: 0.85rem; }

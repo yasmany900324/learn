@@ -46,4 +46,6 @@ js/markdown.js    Convierte los apuntes Markdown a HTML
 js/chat.js        Chat con Claude sobre el tema abierto
 ```
 
+Las conversaciones del chat se guardan por tema en el navegador, así que siguen ahí aunque cierres el panel o recargues la página. "Nueva conversación" borra la del tema abierto.
+
 El progreso (secciones marcadas) y los apuntes se guardan en el `localStorage` del navegador, así que son de cada navegador y no se suben a GitHub. Si quieres conservar apuntes en el repositorio, guárdalos como archivos dentro de la carpeta del curso.

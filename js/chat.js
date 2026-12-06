@@ -16,6 +16,38 @@ const pregunta = $("pregunta");
 const enviar = $("enviar");
 
 let historial = []; // conversación del tema abierto
+let idTema = null;
+
+// Cada tema guarda su conversación en este navegador.
+const claveChat = (id) => `chat:${id}`;
+function leerChat(id) {
+  try {
+    return JSON.parse(localStorage.getItem(claveChat(id))) || [];
+  } catch {
+    return [];
+  }
+}
+function guardarChat(id, mensajesTema) {
+  try {
+    if (mensajesTema.length) localStorage.setItem(claveChat(id), JSON.stringify(mensajesTema));
+    else localStorage.removeItem(claveChat(id));
+  } catch {
+    // Si el almacenamiento está lleno, la conversación sigue en memoria.
+  }
+}
+const textoDe = (content) =>
+  typeof content === "string"
+    ? content
+    : content.filter((b) => b.type === "text").map((b) => b.text).join("");
+
+function pintarHistorial() {
+  mensajes.replaceChildren();
+  historial.forEach((m) => {
+    if (m.role === "user") burbuja("usuario", textoDe(m.content));
+    else pintarRespuesta(burbuja("claude"), textoDe(m.content));
+  });
+  $("nueva-conversacion").hidden = historial.length === 0;
+}
 let cliente = null;
 
 function actualizarVista() {
@@ -40,10 +72,18 @@ $("borrar-clave").addEventListener("click", () => {
   actualizarVista();
 });
 
-// Al cambiar de tema, empieza una conversación nueva.
-document.addEventListener("tema-abierto", () => {
+// Al abrir un tema, se recupera su conversación.
+document.addEventListener("tema-abierto", (ev) => {
+  idTema = ev.detail.tema.id;
+  historial = leerChat(idTema);
+  pintarHistorial();
+});
+
+$("nueva-conversacion").addEventListener("click", () => {
+  if (!idTema) return;
   historial = [];
-  mensajes.replaceChildren();
+  guardarChat(idTema, historial);
+  pintarHistorial();
 });
 
 // Quita bloques de razonamiento que a veces se cuelan en el texto visible.
@@ -105,9 +145,12 @@ form.addEventListener("submit", async (ev) => {
   const tema = window.temaActual?.();
   if (!texto || !tema) return;
 
+  // Se guarda contra el tema de la pregunta, aunque cambies de tema mientras responde.
+  const temaPregunta = idTema;
+  const conversacion = historial;
   pregunta.value = "";
   burbuja("usuario", texto);
-  historial.push({ role: "user", content: texto });
+  conversacion.push({ role: "user", content: texto });
   const respuesta = burbuja("claude", "…");
   enviar.disabled = true;
 
@@ -120,7 +163,7 @@ form.addEventListener("submit", async (ev) => {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default", // si el modelo declina, otro modelo responde
       system: instrucciones(tema),
-      messages: historial,
+      messages: conversacion,
     });
 
     let escrito = "";
@@ -135,15 +178,17 @@ form.addEventListener("submit", async (ev) => {
     const final = await stream.finalMessage();
     if (final.stop_reason === "refusal") {
       respuesta.textContent = "Claude no pudo responder esta pregunta. Prueba a formularla de otra manera.";
-      historial.pop();
+      conversacion.pop();
       return;
     }
     const textoFinal = final.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     if (textoFinal) pintarRespuesta(respuesta, textoFinal);
     // Se guarda el contenido completo para mantener bien la conversación.
-    historial.push({ role: "assistant", content: final.content });
+    conversacion.push({ role: "assistant", content: final.content });
+    guardarChat(temaPregunta, conversacion);
+    if (conversacion === historial) $("nueva-conversacion").hidden = false;
   } catch (error) {
-    historial.pop();
+    conversacion.pop();
     const estado = error?.status;
     respuesta.classList.add("mensaje-error");
     respuesta.textContent =

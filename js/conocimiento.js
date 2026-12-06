@@ -242,8 +242,7 @@ async function abrirTema(id) {
 
   const contenido = document.getElementById("panel-contenido");
   contenido.innerHTML = `<h2>${escapar(t.titulo)}</h2><p class="ayuda">Cargando apuntes...</p>`;
-  panel.classList.add("abierto");
-  panel.setAttribute("aria-hidden", "false");
+  restaurarPanel();
 
   try {
     const res = await fetch(t.archivo);
@@ -263,7 +262,28 @@ async function abrirTema(id) {
   document.dispatchEvent(new CustomEvent("tema-abierto", { detail: { tema: t } }));
 }
 
+// Minimizar: el panel se esconde pero el tema y su chat quedan como estaban.
+const pestana = document.getElementById("pestana");
+
+function restaurarPanel() {
+  panel.classList.add("abierto");
+  panel.setAttribute("aria-hidden", "false");
+  pestana.hidden = true;
+}
+
+function minimizarPanel() {
+  if (!temaAbierto) return;
+  panel.classList.remove("abierto");
+  panel.setAttribute("aria-hidden", "true");
+  document.getElementById("pestana-titulo").textContent = temaAbierto.titulo;
+  pestana.hidden = false;
+}
+
+document.getElementById("minimizar").addEventListener("click", minimizarPanel);
+pestana.addEventListener("click", restaurarPanel);
+
 function cerrarPanel() {
+  pestana.hidden = true;
   panel.classList.remove("abierto");
   panel.setAttribute("aria-hidden", "true");
   nodos.forEach((n) => n.g.classList.remove("seleccionado"));
@@ -272,7 +292,8 @@ function cerrarPanel() {
 }
 
 document.getElementById("cerrar").addEventListener("click", cerrarPanel);
-document.addEventListener("keydown", (ev) => ev.key === "Escape" && cerrarPanel());
+// Escape minimiza (no se pierde nada).
+document.addEventListener("keydown", (ev) => ev.key === "Escape" && minimizarPanel());
 
 // Lo usa el chat para saber de qué tema se habla.
 window.temaActual = () =>
@@ -339,3 +360,9 @@ if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
 
   addEventListener("resize", () => panel.style.width && aplicar(parseInt(panel.style.width, 10)));
 })();
+
+// Abrir un tema al cambiar el #enlace de la URL (por ejemplo, con atrás/adelante).
+addEventListener("hashchange", () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id && id !== temaAbierto?.id) abrirTema(id);
+});

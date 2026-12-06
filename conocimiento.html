@@ -20,7 +20,10 @@
   <aside class="panel-tema" id="panel" aria-hidden="true">
     <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)"></div>
     <div class="panel-scroll">
-    <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <div class="panel-botones">
+      <button id="minimizar" aria-label="Minimizar panel" title="Minimizar">–</button>
+      <button id="cerrar" aria-label="Cerrar panel" title="Cerrar">×</button>
+    </div>
     <p class="panel-curso" id="panel-curso"></p>
     <div class="panel-etiquetas" id="panel-etiquetas"></div>
     <article class="markdown" id="panel-contenido"></article>
@@ -31,7 +34,10 @@
     </div>
 
     <section class="chat" id="chat">
-      <h3>Preguntar sobre este tema</h3>
+      <div class="chat-titulo">
+        <h3>Preguntar sobre este tema</h3>
+        <button type="button" class="enlace" id="nueva-conversacion" hidden>Nueva conversación</button>
+      </div>
 
       <div class="chat-clave" id="chat-clave">
         <p class="ayuda">
@@ -57,6 +63,9 @@
     </section>
     </div>
   </aside>
+  <button class="pestana" id="pestana" hidden title="Abrir el panel">
+    <span aria-hidden="true">‹</span> <span id="pestana-titulo"></span>
+  </button>
 
   <script src="js/cursos.js"></script>
   <script src="js/temas.js"></script>
