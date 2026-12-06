@@ -1,24 +1,5 @@
 [
   {
-    "id": "javascript-moderno",
-    "titulo": "JavaScript moderno (curso de ejemplo)",
-    "instructor": "Instructor de ejemplo",
-    "categoria": "Frontend",
-    "estado": "en-curso",
-    "urlUdemy": "https://www.udemy.com/",
-    "carpeta": "cursos/ejemplo-javascript-moderno/",
-    "descripcion": "Curso de ejemplo para que veas cómo se ve una tarjeta. Cámbialo por tu primer curso real.",
-    "secciones": [
-      "Introducción",
-      "Variables, tipos y operadores",
-      "Funciones y arrow functions",
-      "Arrays y objetos",
-      "DOM y eventos",
-      "Promesas y async/await",
-      "Proyecto final"
-    ]
-  },
-  {
     "id": "html-css-desde-cero",
     "titulo": "HTML y CSS desde cero (curso de ejemplo)",
     "instructor": "Instructor de ejemplo",
