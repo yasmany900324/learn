@@ -188,11 +188,12 @@ function abrirCurso(id) {
   f.urlUdemy.value = c.urlUdemy || "";
   f.carpeta.value = c.carpeta || "";
   f.descripcion.value = c.descripcion || "";
-  f.secciones.value = (c.secciones || []).join("\n");
+  const en = c.seccionesEn || [];
+  secciones = (c.secciones || []).map((es, i) => ({ es, en: en[i] && en[i] !== es ? en[i] : "" }));
+  pintarSecciones();
   f.tituloEn.value = c.tituloEn || "";
   f.categoriaEn.value = c.categoriaEn || "";
   f.descripcionEn.value = c.descripcionEn || "";
-  f.seccionesEn.value = (c.seccionesEn || []).join("\n");
   $("eliminar-curso").hidden = !id;
   f.titulo.focus();
 }
@@ -213,14 +214,14 @@ $("form-curso").addEventListener("submit", async (ev) => {
     urlUdemy: f.urlUdemy.value.trim(),
     carpeta: f.carpeta.value.trim(),
     descripcion: f.descripcion.value.trim(),
-    secciones: f.secciones.value.split("\n").map((s) => s.trim()).filter(Boolean),
+    secciones: secciones.map((s) => s.es),
     // Versión en inglés (los campos vacíos no se guardan)
     tituloEn: f.tituloEn.value.trim() || undefined,
     categoriaEn: f.categoriaEn.value.trim() || undefined,
     descripcionEn: f.descripcionEn.value.trim() || undefined,
-    seccionesEn: f.seccionesEn.value.split("\n").map((s) => s.trim()).filter(Boolean),
+    // Si una sección no tiene nombre en inglés, se usa el español
+    seccionesEn: secciones.some((s) => s.en) ? secciones.map((s) => s.en || s.es) : undefined,
   };
-  if (!curso.seccionesEn.length) delete curso.seccionesEn;
   const nuevos = esNuevo ? [...cursos, curso] : cursos.map((c) => (c.id === id ? curso : c));
   await guardar(
     [{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }],
@@ -238,6 +239,69 @@ $("eliminar-curso").addEventListener("click", async () => {
   if (!confirm(traducir("editor.confirmar-eliminar-curso", { titulo: c.titulo, aviso }))) return;
   const nuevos = cursos.filter((x) => x.id !== c.id);
   await guardar([{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }], `Eliminar curso: ${c.titulo}`, () => (cursos = nuevos), null);
+});
+
+// ---------- Secciones del curso (tarjetas + modal) ----------
+let secciones = []; // [{ es, en }]
+let seccionEditando = -1; // índice de la sección en edición, -1 si es nueva
+
+function pintarSecciones() {
+  $("sin-secciones").hidden = secciones.length > 0;
+  $("tarjetas-secciones").replaceChildren(
+    ...secciones.map((s, i) => {
+      const li = document.createElement("li");
+      li.className = "tarjeta-seccion";
+      const numero = Object.assign(document.createElement("span"), { className: "numero-seccion", textContent: i + 1 });
+      const textos = document.createElement("div");
+      textos.className = "textos-seccion";
+      textos.append(Object.assign(document.createElement("strong"), { textContent: s.es }));
+      if (s.en) textos.append(Object.assign(document.createElement("small"), { textContent: s.en, lang: "en" }));
+      const editar = botonSeccion("✎", "editor.editar-seccion", () => abrirModalSeccion(i));
+      const eliminar = botonSeccion("✕", "editor.eliminar-seccion", () => eliminarSeccion(i));
+      eliminar.classList.add("peligro");
+      li.append(numero, textos, editar, eliminar);
+      return li;
+    })
+  );
+}
+
+function botonSeccion(icono, clave, accion) {
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "boton-icono", textContent: icono, title: traducir(clave) });
+  b.setAttribute("aria-label", traducir(clave));
+  b.addEventListener("click", accion);
+  return b;
+}
+
+function abrirModalSeccion(i) {
+  seccionEditando = i;
+  const f = $("form-seccion");
+  const s = secciones[i] || { es: "", en: "" };
+  $("modal-seccion-titulo").textContent = traducir(i >= 0 ? "editor.editar-seccion" : "editor.nueva-seccion");
+  f.titulo.value = s.es;
+  f.tituloEn.value = s.en;
+  $("modal-seccion").showModal();
+  f.titulo.focus();
+}
+
+function eliminarSeccion(i) {
+  if (!confirm(traducir("editor.confirmar-eliminar-seccion", { titulo: secciones[i].es }))) return;
+  secciones.splice(i, 1);
+  sinGuardar = true;
+  pintarSecciones();
+}
+
+$("agregar-seccion").addEventListener("click", () => abrirModalSeccion(-1));
+$("cancelar-seccion").addEventListener("click", () => $("modal-seccion").close());
+$("form-seccion").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const s = { es: f.titulo.value.trim(), en: f.tituloEn.value.trim() };
+  if (!s.es) return;
+  if (seccionEditando >= 0) secciones[seccionEditando] = s;
+  else secciones.push(s);
+  sinGuardar = true;
+  $("modal-seccion").close();
+  pintarSecciones();
 });
 
 // ---------- Temas ----------

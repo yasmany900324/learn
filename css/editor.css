@@ -92,6 +92,63 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 .previa pre code { padding: 0; }
 .previa blockquote { border-left: 3px solid var(--primario); margin: 8px 0; padding-left: 12px; color: var(--suave); }
 
+/* Secciones del curso como tarjetas */
+.secciones-editor { display: flex; flex-direction: column; gap: 8px; }
+.secciones-editor > .ayuda { margin: 0; }
+.tarjetas-secciones { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.tarjeta-seccion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+.numero-seccion {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primario-claro);
+  color: var(--primario);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.textos-seccion { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.textos-seccion strong { font-weight: 600; overflow-wrap: anywhere; }
+.boton-icono {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  color: var(--suave);
+  cursor: pointer;
+  font: inherit;
+}
+.boton-icono:hover { border-color: var(--primario); color: var(--primario); }
+.boton-icono.peligro:hover { border-color: #d64545; color: #d64545; }
+
+/* Modal */
+.modal {
+  border: 0;
+  border-radius: 14px;
+  padding: 22px;
+  width: min(480px, 92vw);
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.45); }
+.modal-form { display: flex; flex-direction: column; gap: 14px; }
+.modal-form h2 { margin: 0; }
+.modal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+.modal-acciones { display: flex; justify-content: flex-end; gap: 10px; }
+
 .acciones-form { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .boton-peligro { background: none; border: 1px solid #d64545; color: #d64545; border-radius: 10px; padding: 10px 16px; cursor: pointer; font: inherit; }
 .boton-peligro:hover { background: #d64545; color: #fff; }

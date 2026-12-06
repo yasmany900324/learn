@@ -78,8 +78,15 @@
           </div>
           <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" data-i18n-placeholder="editor.campo-carpeta-placeholder" /></label>
           <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
-          <label><span data-i18n="editor.campo-secciones">Secciones</span> <textarea name="secciones" rows="7" placeholder="Una sección por línea" data-i18n-placeholder="editor.campo-secciones-placeholder"></textarea>
-            <small data-i18n="editor.campo-secciones-ayuda">Una por línea.</small></label>
+          <div class="secciones-editor">
+            <div class="apuntes-cabecera">
+              <span data-i18n="editor.campo-secciones">Secciones</span>
+              <button type="button" class="enlace" id="agregar-seccion" data-i18n="editor.agregar-seccion">+ Agregar sección</button>
+            </div>
+            <ol class="tarjetas-secciones" id="tarjetas-secciones"></ol>
+            <p class="ayuda" id="sin-secciones" data-i18n="editor.sin-secciones">Todavía no hay secciones.</p>
+            <small data-i18n="editor.secciones-ayuda">Los cambios en las secciones se guardan al pulsar «Guardar en GitHub».</small>
+          </div>
           <fieldset class="version-en">
             <legend data-i18n="editor.version-en">Versión en inglés (opcional)</legend>
             <p class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</p>
@@ -88,8 +95,6 @@
               <label><span data-i18n="editor.campo-categoria-en">Categoría en inglés</span> <input name="categoriaEn" lang="en" /></label>
             </div>
             <label><span data-i18n="editor.campo-descripcion-en">Descripción en inglés</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
-            <label><span data-i18n="editor.campo-secciones-en">Secciones en inglés</span> <textarea name="seccionesEn" rows="7" lang="en"></textarea>
-              <small data-i18n="editor.campo-secciones-en-ayuda">Una por línea, en el mismo orden que en español.</small></label>
           </fieldset>
           <div class="acciones-form">
             <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
@@ -139,6 +144,19 @@
     </div>
 
     <datalist id="categorias"></datalist>
+
+    <!-- Modal para agregar o editar una sección -->
+    <dialog class="modal" id="modal-seccion" aria-labelledby="modal-seccion-titulo">
+      <form class="modal-form" id="form-seccion">
+        <h2 id="modal-seccion-titulo" data-i18n="editor.nueva-seccion">Nueva sección</h2>
+        <label><span data-i18n="editor.campo-seccion">Nombre de la sección</span> <input name="titulo" required /></label>
+        <label><span data-i18n="editor.campo-seccion-en">Nombre en inglés (opcional)</span> <input name="tituloEn" lang="en" /></label>
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" id="cancelar-seccion" data-i18n="editor.cancelar">Cancelar</button>
+          <button type="submit" class="boton" data-i18n="editor.aceptar">Aceptar</button>
+        </div>
+      </form>
+    </dialog>
     <div class="estado-guardado" id="estado" role="status" hidden></div>
   </main>
 
