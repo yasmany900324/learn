@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "introduction-to-web-accessibility-wcag-2-2",
+    "titulo": "Introduction to Web Accessibility WCAG 2.2",
+    "instructor": "YASMANY",
+    "categoria": "Frontend",
+    "estado": "pendiente",
+    "urlUdemy": "https://www.udemy.com/course/introduction-to-web-accessibility-wcag21/",
+    "carpeta": "",
+    "descripcion": "",
+    "secciones": [],
+    "tituloEn": "Introduction to Web Accessibility WCAG 2.2"
+  }
+]
