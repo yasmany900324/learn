@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What I Know</title>
+  <link rel="stylesheet" href="css/conocimiento.css" />
+</head>
+<body>
+  <header class="barra-superior">
+    <a href="index.html" class="volver">← Mis cursos</a>
+    <h1>What I Know</h1>
+    <input type="search" id="buscar" placeholder="Buscar tema o etiqueta..." aria-label="Buscar tema" />
+  </header>
+
+  <svg id="grafo" aria-label="Mapa de temas"></svg>
+  <div class="leyenda" id="leyenda"></div>
+  <p class="pista">Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.</p>
+
+  <aside class="panel-tema" id="panel" aria-hidden="true">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <p class="panel-curso" id="panel-curso"></p>
+    <div class="panel-etiquetas" id="panel-etiquetas"></div>
+    <article class="markdown" id="panel-contenido"></article>
+
+    <div class="relacionados">
+      <h3>Relacionados</h3>
+      <div id="panel-relacionados"></div>
+    </div>
+
+    <section class="chat" id="chat">
+      <h3>Preguntar sobre este tema</h3>
+
+      <div class="chat-clave" id="chat-clave">
+        <p class="ayuda">
+          Para chatear, pega tu clave de API de Anthropic. Se guarda solo en este navegador,
+          nunca en el código ni en GitHub. Créala en
+          <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.
+        </p>
+        <div class="fila">
+          <input type="password" id="clave" placeholder="sk-ant-..." autocomplete="off" />
+          <button type="button" id="guardar-clave">Guardar</button>
+        </div>
+      </div>
+
+      <div class="chat-mensajes" id="chat-mensajes"></div>
+      <form class="chat-form" id="chat-form" hidden>
+        <textarea id="pregunta" rows="2" placeholder="Ej.: ¿Cuándo conviene usar esto? Dame un ejercicio."></textarea>
+        <button type="submit" id="enviar">Enviar</button>
+      </form>
+      <p class="ayuda chat-pie" id="chat-pie" hidden>
+        Cada pregunta se cobra a tu cuenta de Anthropic.
+        <button type="button" class="enlace" id="borrar-clave">Quitar mi clave</button>
+      </p>
+    </section>
+  </aside>
+
+  <script src="js/cursos.js"></script>
+  <script src="js/temas.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/conocimiento.js"></script>
+  <script type="module" src="js/chat.js"></script>
+</body>
+</html>

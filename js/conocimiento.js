@@ -1,0 +1,292 @@
+// "What I Know": mapa de temas como una red de nodos conectados.
+// Sin librerías: simulación de fuerzas sencilla dibujada en SVG.
+
+const svg = document.getElementById("grafo");
+const NS = "http://www.w3.org/2000/svg";
+const PALETA = ["#a685ff", "#4fd1c5", "#f6ad55", "#f687b3", "#68d391", "#63b3ed", "#fc8181", "#faf089"];
+
+// ---------- Datos ----------
+const cursoPorId = Object.fromEntries(CURSOS.map((c) => [c.id, c]));
+const idsCurso = [...new Set(TEMAS.map((t) => t.curso || "otros"))];
+const colorDe = (t) => PALETA[idsCurso.indexOf(t.curso || "otros") % PALETA.length];
+
+const temaPorId = Object.fromEntries(TEMAS.map((t) => [t.id, t]));
+const enlaces = [];
+const vistos = new Set();
+TEMAS.forEach((t) =>
+  (t.conexiones || []).forEach((otro) => {
+    const clave = [t.id, otro].sort().join("|");
+    if (temaPorId[otro] && !vistos.has(clave)) {
+      vistos.add(clave);
+      enlaces.push({ a: t.id, b: otro });
+    }
+  })
+);
+const vecinos = (id) =>
+  enlaces.flatMap((e) => (e.a === id ? [e.b] : e.b === id ? [e.a] : []));
+
+// ---------- Nodos con posición inicial en círculo ----------
+const nodos = TEMAS.map((t, i) => {
+  const ang = (i / TEMAS.length) * Math.PI * 2;
+  const grado = vecinos(t.id).length;
+  return { tema: t, x: Math.cos(ang) * 220, y: Math.sin(ang) * 220, vx: 0, vy: 0, r: 16 + grado * 4 };
+});
+const nodoPorId = Object.fromEntries(nodos.map((n) => [n.tema.id, n]));
+
+// ---------- Dibujo ----------
+const capa = document.createElementNS(NS, "g");
+const capaEnlaces = document.createElementNS(NS, "g");
+const capaNodos = document.createElementNS(NS, "g");
+capa.append(capaEnlaces, capaNodos);
+svg.append(capa);
+
+// Brillo para los nodos
+svg.insertAdjacentHTML(
+  "afterbegin",
+  `<defs><filter id="brillo" x="-50%" y="-50%" width="200%" height="200%">
+     <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+   </filter></defs>`
+);
+
+enlaces.forEach((e) => {
+  e.linea = document.createElementNS(NS, "line");
+  e.linea.setAttribute("class", "enlace");
+  capaEnlaces.append(e.linea);
+});
+
+nodos.forEach((n) => {
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "nodo");
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "button");
+  g.setAttribute("aria-label", n.tema.titulo);
+
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("r", n.r);
+  c.setAttribute("fill", colorDe(n.tema));
+  c.setAttribute("filter", "url(#brillo)");
+
+  const txt = document.createElementNS(NS, "text");
+  txt.textContent = n.tema.titulo;
+  txt.setAttribute("y", n.r + 18);
+
+  g.append(c, txt);
+  capaNodos.append(g);
+  n.g = g;
+
+  g.addEventListener("pointerdown", (ev) => empezarArrastre(ev, n));
+  g.addEventListener("mouseenter", () => resaltar(n.tema.id));
+  g.addEventListener("mouseleave", () => resaltar(null));
+  g.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") abrirTema(n.tema.id);
+  });
+});
+
+function resaltar(id) {
+  const cerca = id ? new Set([id, ...vecinos(id)]) : null;
+  nodos.forEach((n) => n.g.classList.toggle("apagado", !!cerca && !cerca.has(n.tema.id)));
+  enlaces.forEach((e) =>
+    e.linea.classList.toggle("activo", !!id && (e.a === id || e.b === id))
+  );
+}
+
+// ---------- Simulación de fuerzas ----------
+let energia = 1;
+function paso() {
+  if (energia > 0.002) {
+    for (let i = 0; i < nodos.length; i++) {
+      for (let j = i + 1; j < nodos.length; j++) {
+        const a = nodos[i], b = nodos[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy || 0.01;
+        const f = 14000 / d2; // repulsión
+        const d = Math.sqrt(d2);
+        dx /= d; dy /= d;
+        a.vx -= dx * f; a.vy -= dy * f;
+        b.vx += dx * f; b.vy += dy * f;
+      }
+    }
+    enlaces.forEach((e) => {
+      const a = nodoPorId[e.a], b = nodoPorId[e.b];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 0.01;
+      const f = (d - 170) * 0.02; // resorte
+      a.vx += (dx / d) * f; a.vy += (dy / d) * f;
+      b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
+    });
+    nodos.forEach((n) => {
+      n.vx -= n.x * 0.004; // gravedad al centro
+      n.vy -= n.y * 0.004;
+      if (n !== arrastrado) {
+        n.x += n.vx * energia;
+        n.y += n.vy * energia;
+      }
+      n.vx *= 0.6;
+      n.vy *= 0.6;
+    });
+    energia *= 0.985;
+  }
+  dibujar();
+  requestAnimationFrame(paso);
+}
+
+function dibujar() {
+  enlaces.forEach((e) => {
+    const a = nodoPorId[e.a], b = nodoPorId[e.b];
+    e.linea.setAttribute("x1", a.x); e.linea.setAttribute("y1", a.y);
+    e.linea.setAttribute("x2", b.x); e.linea.setAttribute("y2", b.y);
+  });
+  nodos.forEach((n) => n.g.setAttribute("transform", `translate(${n.x},${n.y})`));
+  capa.setAttribute("transform", `translate(${vista.x},${vista.y}) scale(${vista.k})`);
+}
+
+// ---------- Zoom, desplazamiento y arrastre ----------
+const vista = { x: innerWidth / 2, y: innerHeight / 2, k: 1 };
+let arrastrado = null;
+let moviendoFondo = null;
+let seMovio = false;
+
+function aMundo(ev) {
+  return { x: (ev.clientX - vista.x) / vista.k, y: (ev.clientY - vista.y) / vista.k };
+}
+
+function empezarArrastre(ev, n) {
+  ev.stopPropagation();
+  arrastrado = n;
+  seMovio = false;
+  svg.setPointerCapture(ev.pointerId);
+}
+
+svg.addEventListener("pointerdown", (ev) => {
+  moviendoFondo = { x: ev.clientX - vista.x, y: ev.clientY - vista.y };
+  svg.setPointerCapture(ev.pointerId);
+});
+
+svg.addEventListener("pointermove", (ev) => {
+  if (arrastrado) {
+    const p = aMundo(ev);
+    if (Math.hypot(p.x - arrastrado.x, p.y - arrastrado.y) > 2) seMovio = true;
+    arrastrado.x = p.x;
+    arrastrado.y = p.y;
+    energia = Math.max(energia, 0.3);
+  } else if (moviendoFondo) {
+    vista.x = ev.clientX - moviendoFondo.x;
+    vista.y = ev.clientY - moviendoFondo.y;
+  }
+});
+
+svg.addEventListener("pointerup", () => {
+  if (arrastrado && !seMovio) abrirTema(arrastrado.tema.id);
+  arrastrado = null;
+  moviendoFondo = null;
+});
+
+svg.addEventListener(
+  "wheel",
+  (ev) => {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+    const k = Math.min(3, Math.max(0.3, vista.k * factor));
+    vista.x = ev.clientX - ((ev.clientX - vista.x) * k) / vista.k;
+    vista.y = ev.clientY - ((ev.clientY - vista.y) * k) / vista.k;
+    vista.k = k;
+  },
+  { passive: false }
+);
+
+// ---------- Leyenda y buscador ----------
+const leyenda = document.getElementById("leyenda");
+idsCurso.forEach((id, i) => {
+  const item = document.createElement("span");
+  item.innerHTML = `<i style="background:${PALETA[i % PALETA.length]}"></i>`;
+  item.append(cursoPorId[id]?.titulo || "Otros");
+  leyenda.append(item);
+});
+
+document.getElementById("buscar").addEventListener("input", (ev) => {
+  const q = ev.target.value.trim().toLowerCase();
+  nodos.forEach((n) => {
+    const t = n.tema;
+    const texto = [t.titulo, ...(t.etiquetas || []), cursoPorId[t.curso]?.titulo || ""].join(" ").toLowerCase();
+    n.g.classList.toggle("apagado", !!q && !texto.includes(q));
+  });
+});
+
+// ---------- Panel del tema ----------
+const panel = document.getElementById("panel");
+let temaAbierto = null;
+let apuntesAbiertos = "";
+
+async function abrirTema(id) {
+  const t = temaPorId[id];
+  if (!t) return;
+  temaAbierto = t;
+  history.replaceState(null, "", `#${id}`);
+  nodos.forEach((n) => n.g.classList.toggle("seleccionado", n.tema.id === id));
+
+  document.getElementById("panel-curso").textContent = cursoPorId[t.curso]?.titulo || "";
+  const etiquetas = document.getElementById("panel-etiquetas");
+  etiquetas.replaceChildren(
+    ...(t.etiquetas || []).map((e) => Object.assign(document.createElement("span"), { textContent: e }))
+  );
+
+  const rel = document.getElementById("panel-relacionados");
+  rel.replaceChildren(
+    ...vecinos(id).map((v) => {
+      const b = document.createElement("button");
+      b.textContent = temaPorId[v].titulo;
+      b.addEventListener("click", () => abrirTema(v));
+      return b;
+    })
+  );
+
+  const contenido = document.getElementById("panel-contenido");
+  contenido.innerHTML = `<h2>${escapar(t.titulo)}</h2><p class="ayuda">Cargando apuntes...</p>`;
+  panel.classList.add("abierto");
+  panel.setAttribute("aria-hidden", "false");
+
+  try {
+    const res = await fetch(t.archivo);
+    if (!res.ok) throw new Error(res.status);
+    apuntesAbiertos = await res.text();
+    if (temaAbierto !== t) return;
+    const html = markdownAHtml(apuntesAbiertos);
+    // Si el .md empieza con "# Título", se usa ese título en el panel.
+    contenido.innerHTML = /^<h2>/.test(html) ? html : `<h2>${escapar(t.titulo)}</h2>${html}`;
+  } catch {
+    apuntesAbiertos = "";
+    contenido.innerHTML =
+      `<h2>${escapar(t.titulo)}</h2><p class="ayuda">No pude cargar <code>${escapar(t.archivo)}</code>. ` +
+      `Si abriste la página con doble clic, ábrela con un servidor local (por ejemplo, Live Server en VS Code) o desde GitHub Pages.</p>`;
+  }
+
+  document.dispatchEvent(new CustomEvent("tema-abierto", { detail: { tema: t } }));
+}
+
+function cerrarPanel() {
+  panel.classList.remove("abierto");
+  panel.setAttribute("aria-hidden", "true");
+  nodos.forEach((n) => n.g.classList.remove("seleccionado"));
+  temaAbierto = null;
+  history.replaceState(null, "", location.pathname + location.search);
+}
+
+document.getElementById("cerrar").addEventListener("click", cerrarPanel);
+document.addEventListener("keydown", (ev) => ev.key === "Escape" && cerrarPanel());
+
+// Lo usa el chat para saber de qué tema se habla.
+window.temaActual = () =>
+  temaAbierto && {
+    titulo: temaAbierto.titulo,
+    curso: cursoPorId[temaAbierto.curso]?.titulo || "",
+    relacionados: vecinos(temaAbierto.id).map((v) => temaPorId[v].titulo),
+    apuntes: apuntesAbiertos,
+  };
+
+addEventListener("resize", () => {
+  vista.x = innerWidth / 2;
+  vista.y = innerHeight / 2;
+});
+
+requestAnimationFrame(paso);
+if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
