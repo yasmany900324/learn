@@ -525,6 +525,68 @@
     }
   }
 
+  // ---------- Modal de confirmación (en lugar de confirm() del navegador) ----------
+  // Se muestra encima del panel. Devuelve una promesa: true si confirma, false si cancela.
+  // Esc, un clic fuera del cuadro o "Cancelar" cuentan como cancelar.
+  function confirmar({ titulo, mensaje, textoConfirmar }) {
+    return new Promise((responder) => {
+      const fondo = document.createElement("div");
+      fondo.className = "agente-modal-fondo";
+      fondo.innerHTML = `
+        <div class="agente-modal" role="alertdialog" aria-modal="true"
+             aria-labelledby="agente-modal-titulo" aria-describedby="agente-modal-texto">
+          <h3 id="agente-modal-titulo"></h3>
+          <p id="agente-modal-texto"></p>
+          <div class="agente-modal-acciones">
+            <button type="button" class="agente-modal-cancelar"></button>
+            <button type="button" class="agente-modal-confirmar"></button>
+          </div>
+        </div>`;
+      const cuadro = fondo.querySelector(".agente-modal");
+      const cancelar = fondo.querySelector(".agente-modal-cancelar");
+      const aceptar = fondo.querySelector(".agente-modal-confirmar");
+      fondo.querySelector("h3").textContent = titulo;
+      fondo.querySelector("p").textContent = mensaje;
+      cancelar.textContent = traducir("agente.cancelar");
+      aceptar.textContent = textoConfirmar;
+
+      const anterior = document.activeElement;
+      const terminar = (valor) => {
+        document.removeEventListener("keydown", teclas, true);
+        document.removeEventListener("pointerdown", clicFuera, true);
+        fondo.remove();
+        anterior?.focus?.();
+        responder(valor);
+      };
+      // En captura, para que Esc no llegue a otros atajos de la página (como minimizar el panel del mapa).
+      function teclas(ev) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          terminar(false);
+        } else if (ev.key === "Tab") {
+          // El foco se queda entre los dos botones.
+          ev.preventDefault();
+          (document.activeElement === cancelar ? aceptar : cancelar).focus();
+        }
+      }
+      function clicFuera(ev) {
+        if (!cuadro.contains(ev.target)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          terminar(false);
+        }
+      }
+
+      cancelar.addEventListener("click", () => terminar(false));
+      aceptar.addEventListener("click", () => terminar(true));
+      document.addEventListener("keydown", teclas, true);
+      document.addEventListener("pointerdown", clicFuera, true);
+      panel.append(fondo);
+      cancelar.focus();
+    });
+  }
+
   // ---------- Deshacer ----------
   function actualizarDeshacer() {
     deshacer.hidden = !localStorage.getItem(CLAVE_ULTIMO) || !hayToken();
@@ -534,8 +596,13 @@
     try {
       ultimo = JSON.parse(localStorage.getItem(CLAVE_ULTIMO));
     } catch {}
-    if (!ultimo?.sha) return;
-    if (!confirm(traducir("agente.deshacer-confirmar", { mensaje: ultimo.mensaje }))) return;
+    if (!ultimo?.sha || panel.querySelector(".agente-modal-fondo")) return;
+    const seguro = await confirmar({
+      titulo: traducir("agente.modal-titulo"),
+      mensaje: traducir("agente.deshacer-confirmar", { mensaje: ultimo.mensaje }),
+      textoConfirmar: traducir("agente.deshacer-boton"),
+    });
+    if (!seguro) return;
     deshacer.disabled = true;
     try {
       await GitHub.revertir(ultimo.sha, `Deshacer: ${ultimo.mensaje}`);

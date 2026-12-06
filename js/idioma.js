@@ -236,6 +236,9 @@ const TEXTOS = {
     "agente.tipo-eliminar": "eliminado",
     "agente.ver-detalle": "Ver detalle",
     "agente.deshacer-confirmar": '¿Deshacer el último cambio que aplicó Claude ("{mensaje}")?',
+    "agente.modal-titulo": "¿Estás seguro?",
+    "agente.cancelar": "Cancelar",
+    "agente.deshacer-boton": "Deshacer",
     "agente.deshecho": "Cambio deshecho. La página publicada se actualiza en 1 o 2 minutos.",
     "agente.deshacer-cambio":
       "El repositorio cambió después de ese commit, así que no lo deshago automáticamente. Puedes revertirlo desde GitHub.",
@@ -482,6 +485,9 @@ const TEXTOS = {
     "agente.tipo-eliminar": "deleted",
     "agente.ver-detalle": "Show details",
     "agente.deshacer-confirmar": 'Undo the last change Claude applied ("{mensaje}")?',
+    "agente.modal-titulo": "Are you sure?",
+    "agente.cancelar": "Cancel",
+    "agente.deshacer-boton": "Undo",
     "agente.deshecho": "Change undone. The published page updates in 1 or 2 minutes.",
     "agente.deshacer-cambio":
       "The repository changed after that commit, so I won't undo it automatically. You can revert it from GitHub.",

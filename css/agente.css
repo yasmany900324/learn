@@ -167,6 +167,38 @@
   font: inherit; font-size: 0.92rem; color: var(--agente-texto);
 }
 
+/* Modal de confirmación (encima del panel) */
+.agente-modal-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(29, 32, 51, 0.45);
+}
+.agente-modal {
+  width: 100%;
+  max-width: 320px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--agente-borde);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15, 10, 40, 0.3);
+}
+.agente-modal h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--agente-texto); }
+.agente-modal p { margin: 0 0 16px; font-size: 0.9rem; color: var(--agente-suave); overflow-wrap: anywhere; }
+.agente-modal-acciones { display: flex; justify-content: flex-end; gap: 8px; }
+.agente-modal-acciones button {
+  border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; font-weight: 600;
+}
+.agente-modal-cancelar { border: 1px solid var(--agente-borde); background: #fff; color: var(--agente-texto); }
+.agente-modal-cancelar:hover { background: var(--agente-claro); }
+.agente-modal-confirmar { border: 1px solid #b42318; background: #b42318; color: #fff; }
+.agente-modal-confirmar:hover { background: #912018; }
+.agente-modal-acciones button:focus-visible { outline: 2px solid var(--agente-primario); outline-offset: 2px; }
+
 @media (max-width: 560px) {
   .agente-boton-texto { display: none; }
   .agente-boton { padding: 12px 14px; }
