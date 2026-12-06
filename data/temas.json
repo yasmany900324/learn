@@ -180,5 +180,111 @@
     "conexiones": [],
     "archivo": "conocimiento/wcag.md",
     "archivoEn": "conocimiento/en/wcag.md"
+  },
+  {
+    "id": "pour",
+    "titulo": "4 principios (POUR)",
+    "tituloEn": "4 principles (POUR)",
+    "curso": "html-css-desde-cero",
+    "padre": "wcag",
+    "etiquetas": [
+      "accesibilidad",
+      "principios",
+      "a11y"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "principles",
+      "a11y"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/pour.md",
+    "archivoEn": "conocimiento/en/pour.md"
+  },
+  {
+    "id": "perceptible",
+    "titulo": "Perceptible",
+    "tituloEn": "Perceivable",
+    "curso": "html-css-desde-cero",
+    "padre": "pour",
+    "etiquetas": [
+      "accesibilidad",
+      "contraste",
+      "texto alternativo"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "contrast",
+      "alt text"
+    ],
+    "conexiones": [
+      "operable"
+    ],
+    "archivo": "conocimiento/perceptible.md",
+    "archivoEn": "conocimiento/en/perceptible.md"
+  },
+  {
+    "id": "operable",
+    "titulo": "Operable",
+    "tituloEn": "Operable",
+    "curso": "html-css-desde-cero",
+    "padre": "pour",
+    "etiquetas": [
+      "accesibilidad",
+      "teclado",
+      "foco"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "keyboard",
+      "focus"
+    ],
+    "conexiones": [
+      "comprensible"
+    ],
+    "archivo": "conocimiento/operable.md",
+    "archivoEn": "conocimiento/en/operable.md"
+  },
+  {
+    "id": "comprensible",
+    "titulo": "Comprensible",
+    "tituloEn": "Understandable",
+    "curso": "html-css-desde-cero",
+    "padre": "pour",
+    "etiquetas": [
+      "accesibilidad",
+      "formularios",
+      "idioma"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "forms",
+      "language"
+    ],
+    "conexiones": [
+      "robusto"
+    ],
+    "archivo": "conocimiento/comprensible.md",
+    "archivoEn": "conocimiento/en/comprensible.md"
+  },
+  {
+    "id": "robusto",
+    "titulo": "Robusto",
+    "tituloEn": "Robust",
+    "curso": "html-css-desde-cero",
+    "padre": "pour",
+    "etiquetas": [
+      "accesibilidad",
+      "aria",
+      "lectores de pantalla"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "aria",
+      "screen readers"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/robusto.md",
+    "archivoEn": "conocimiento/en/robusto.md"
   }
 ]
