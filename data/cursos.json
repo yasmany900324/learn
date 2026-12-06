@@ -8,9 +8,14 @@
     "urlUdemy": "https://www.udemy.com/course/introduction-to-web-accessibility-wcag21/",
     "carpeta": "",
     "descripcion": "La accesibilidad web consiste en diseñar y desarrollar sitios que todas las personas puedan usar, incluidas las que tienen discapacidades visuales, auditivas, motoras o cognitivas. Este curso introduce las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2 del W3C: sus cuatro principios (perceptible, operable, comprensible y robusto), los niveles de conformidad A, AA y AAA, y los nuevos criterios añadidos en la versión 2.2.",
-    "secciones": [],
+    "secciones": [
+      "Introducción"
+    ],
     "tituloEn": "Introduction to Web Accessibility WCAG 2.2",
     "categoriaEn": "Frontend",
-    "descripcionEn": "Web accessibility means designing and building websites that everyone can use, including people with visual, auditory, motor or cognitive disabilities. This course introduces the W3C Web Content Accessibility Guidelines (WCAG) 2.2: its four principles (perceivable, operable, understandable and robust), the A, AA and AAA conformance levels, and the new success criteria added in version 2.2."
+    "descripcionEn": "Web accessibility means designing and building websites that everyone can use, including people with visual, auditory, motor or cognitive disabilities. This course introduces the W3C Web Content Accessibility Guidelines (WCAG) 2.2: its four principles (perceivable, operable, understandable and robust), the A, AA and AAA conformance levels, and the new success criteria added in version 2.2.",
+    "seccionesEn": [
+      "Introduction"
+    ]
   }
 ]
