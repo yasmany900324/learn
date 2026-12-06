@@ -24,9 +24,7 @@
     window.TEMAS = window.TEMAS || [];
     const aviso = document.createElement("p");
     aviso.className = "aviso-datos";
-    aviso.textContent =
-      "No pude cargar los datos. Abre la página desde GitHub Pages o con un servidor local " +
-      "(por ejemplo, Live Server en VS Code), no con doble clic.";
+    aviso.textContent = traducir("datos.error");
     document.body.prepend(aviso);
     console.error(error);
   }

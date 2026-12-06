@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Curso</title>
+  <title data-i18n-titulo="curso.titulo-pagina">Curso</title>
   <link rel="stylesheet" href="css/estilos.css" />
 </head>
 <body>
   <header class="cabecera cabecera-curso">
     <div class="contenedor">
-      <a href="index.html" class="volver">← Todos los cursos</a>
-      <h1 id="titulo">Curso</h1>
+      <div data-selector-idioma></div>
+      <a href="index.html" class="volver" data-i18n="curso.volver">← Todos los cursos</a>
+      <h1 id="titulo" data-i18n="curso.titulo-pagina">Curso</h1>
       <p class="subtitulo" id="meta"></p>
     </div>
   </header>
@@ -21,29 +22,30 @@
       <div class="barra"><div class="barra-relleno" id="barra"></div></div>
       <p class="progreso-texto" id="progreso-texto"></p>
       <div class="acciones" id="acciones"></div>
-      <p><a class="ayuda" id="editar-curso" href="editor.html">✎ Editar este curso</a></p>
+      <p><a class="ayuda" id="editar-curso" href="editor.html" data-i18n="curso.editar">✎ Editar este curso</a></p>
     </section>
 
     <section class="panel">
-      <h2>Secciones</h2>
+      <h2 data-i18n="curso.secciones">Secciones</h2>
       <ul class="secciones" id="secciones"></ul>
     </section>
 
     <section class="panel">
-      <h2>Mis apuntes</h2>
-      <p class="ayuda">Se guardan automáticamente en este navegador.</p>
-      <textarea id="apuntes" rows="10" placeholder="Escribe aquí lo que vas aprendiendo..."></textarea>
+      <h2 data-i18n="curso.apuntes">Mis apuntes</h2>
+      <p class="ayuda" data-i18n="curso.apuntes-ayuda">Se guardan automáticamente en este navegador.</p>
+      <textarea id="apuntes" rows="10" placeholder="Escribe aquí lo que vas aprendiendo..." data-i18n-placeholder="curso.apuntes-placeholder"></textarea>
       <p class="ayuda" id="guardado"></p>
     </section>
   </main>
 
   <main class="contenedor" id="no-encontrado" hidden>
     <section class="panel">
-      <h2>No encontré ese curso</h2>
-      <p>Revisa el <code>id</code> del curso en el <a href="editor.html">editor</a>.</p>
+      <h2 data-i18n="curso.no-encontrado">No encontré ese curso</h2>
+      <p data-i18n-html="curso.no-encontrado-ayuda">Revisa el <code>id</code> del curso en el <a href="editor.html">editor</a>.</p>
     </section>
   </main>
 
+  <script src="js/idioma.js"></script>
   <script src="js/datos.js" data-scripts="js/comun.js js/curso.js"></script>
 </body>
 </html>

@@ -7,6 +7,19 @@
   --primario: #a685ff;
 }
 
+/* Selector de idioma */
+.selector-idioma {
+  display: inline-flex; padding: 3px; gap: 2px; flex-shrink: 0;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 999px;
+}
+.selector-idioma button {
+  border: 0; background: transparent; color: var(--suave); cursor: pointer;
+  font: inherit; font-size: 0.85rem; font-weight: 600;
+  padding: 4px 12px; border-radius: 999px;
+}
+.selector-idioma button:hover { color: var(--texto); }
+.selector-idioma button[aria-pressed="true"] { background: var(--primario); color: #0d0e16; }
+
 * { box-sizing: border-box; }
 
 html, body {

@@ -1,9 +1,9 @@
 // Funciones compartidas entre páginas.
 
 const ETIQUETAS_ESTADO = {
-  pendiente: "Pendiente",
-  "en-curso": "En curso",
-  completado: "Completado",
+  pendiente: traducir("estado.pendiente"),
+  "en-curso": traducir("estado.en-curso"),
+  completado: traducir("estado.completado"),
 };
 
 // Secciones marcadas como hechas, guardadas en localStorage.

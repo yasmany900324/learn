@@ -23,14 +23,14 @@ function iniciar(curso) {
   // Botones de acción
   const acciones = document.getElementById("acciones");
   if (curso.urlUdemy) {
-    const a = crear("a", "boton", "Abrir en Udemy");
+    const a = crear("a", "boton", traducir("curso.abrir-udemy"));
     a.href = curso.urlUdemy;
     a.target = "_blank";
     a.rel = "noopener";
     acciones.append(a);
   }
   if (curso.carpeta) {
-    const a = crear("a", "boton boton-secundario", "Ver mis ejercicios");
+    const a = crear("a", "boton boton-secundario", traducir("curso.ejercicios"));
     a.href = curso.carpeta;
     acciones.append(a);
   }
@@ -56,7 +56,7 @@ function iniciar(curso) {
   });
 
   if (!curso.secciones?.length) {
-    lista.append(crear("li", "ayuda", "Agrega secciones desde el editor."));
+    lista.append(crear("li", "ayuda", traducir("curso.sin-secciones")));
   }
 
   actualizarProgreso();
@@ -69,10 +69,10 @@ function iniciar(curso) {
   let temporizador;
   apuntes.addEventListener("input", () => {
     clearTimeout(temporizador);
-    guardado.textContent = "Guardando...";
+    guardado.textContent = traducir("curso.guardando");
     temporizador = setTimeout(() => {
       localStorage.setItem(clave, apuntes.value);
-      guardado.textContent = "Guardado.";
+      guardado.textContent = traducir("curso.guardado");
     }, 400);
   });
 }
@@ -82,5 +82,5 @@ function actualizarProgreso() {
   const estado = estadoDe(curso);
   document.getElementById("barra").style.width = `${p}%`;
   document.getElementById("progreso-texto").textContent =
-    `${p}% completado · ${ETIQUETAS_ESTADO[estado]}`;
+    traducir("curso.progreso", { n: p, estado: ETIQUETAS_ESTADO[estado] });
 }

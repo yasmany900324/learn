@@ -21,9 +21,9 @@ function pintarResumen() {
   CURSOS.forEach((c) => cuenta[estadoDe(c)]++);
   resumen.innerHTML = "";
   [
-    [CURSOS.length, "cursos"],
-    [cuenta["en-curso"], "en curso"],
-    [cuenta.completado, "completados"],
+    [CURSOS.length, traducir("inicio.resumen-cursos")],
+    [cuenta["en-curso"], traducir("inicio.resumen-en-curso")],
+    [cuenta.completado, traducir("inicio.resumen-completados")],
   ].forEach(([n, texto]) => {
     const caja = crear("div", "dato");
     caja.append(crear("strong", "", n), crear("span", "", texto));
@@ -40,7 +40,7 @@ function tarjeta(curso) {
 
   const top = crear("div", "tarjeta-top");
   top.append(
-    crear("span", "categoria", curso.categoria || "General"),
+    crear("span", "categoria", curso.categoria || traducir("inicio.general")),
     crear("span", `estado estado-${estado}`, ETIQUETAS_ESTADO[estado])
   );
 
@@ -55,7 +55,7 @@ function tarjeta(curso) {
     crear("p", "instructor", curso.instructor || ""),
     crear("p", "descripcion", curso.descripcion || ""),
     barra,
-    crear("p", "progreso-texto", `${progreso}% completado`)
+    crear("p", "progreso-texto", traducir("inicio.progreso", { n: progreso }))
   );
   return a;
 }

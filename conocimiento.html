@@ -3,71 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What I Know</title>
+  <title data-i18n-titulo="mapa.titulo-pagina">What I Know</title>
   <link rel="stylesheet" href="css/conocimiento.css" />
 </head>
 <body>
   <header class="barra-superior">
-    <a href="index.html" class="volver">← Mis cursos</a>
-    <h1>What I Know</h1>
-    <input type="search" id="buscar" placeholder="Buscar tema o etiqueta..." aria-label="Buscar tema" />
+    <a href="index.html" class="volver" data-i18n="comun.mis-cursos">← Mis cursos</a>
+    <h1 data-i18n="mapa.titulo-pagina">What I Know</h1>
+    <input type="search" id="buscar" placeholder="Buscar tema o etiqueta..." aria-label="Buscar tema" data-i18n-placeholder="mapa.buscar" data-i18n-aria-label="mapa.buscar-aria" />
+    <div data-selector-idioma></div>
   </header>
 
-  <svg id="grafo" aria-label="Mapa de temas"></svg>
+  <svg id="grafo" aria-label="Mapa de temas" data-i18n-aria-label="mapa.grafo"></svg>
   <div class="leyenda" id="leyenda"></div>
-  <p class="pista">Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.</p>
+  <p class="pista" data-i18n="mapa.pista">Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.</p>
 
   <aside class="panel-tema" id="panel" aria-hidden="true">
-    <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)"></div>
+    <div class="tirador" id="tirador" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del panel" tabindex="0" title="Arrastra para cambiar el ancho (doble clic: ancho normal)" data-i18n-aria-label="mapa.tirador" data-i18n-title="mapa.tirador-title"></div>
     <div class="panel-scroll">
     <div class="panel-botones">
-      <button id="minimizar" aria-label="Minimizar panel" title="Minimizar">–</button>
-      <button id="cerrar" aria-label="Cerrar panel" title="Cerrar">×</button>
+      <button id="minimizar" aria-label="Minimizar panel" title="Minimizar" data-i18n-aria-label="mapa.minimizar-aria" data-i18n-title="mapa.minimizar">–</button>
+      <button id="cerrar" aria-label="Cerrar panel" title="Cerrar" data-i18n-aria-label="mapa.cerrar-aria" data-i18n-title="mapa.cerrar">×</button>
     </div>
     <p class="panel-curso" id="panel-curso"></p>
     <div class="panel-etiquetas" id="panel-etiquetas"></div>
     <article class="markdown" id="panel-contenido"></article>
 
-    <p><a class="editar-tema" id="editar-tema" href="editor.html">✎ Editar este tema</a></p>
+    <p><a class="editar-tema" id="editar-tema" href="editor.html" data-i18n="mapa.editar">✎ Editar este tema</a></p>
     <div class="relacionados">
-      <h3>Relacionados</h3>
+      <h3 data-i18n="mapa.relacionados">Relacionados</h3>
       <div id="panel-relacionados"></div>
     </div>
 
     <section class="chat" id="chat">
       <div class="chat-titulo">
-        <h3>Preguntar sobre este tema</h3>
-        <button type="button" class="enlace" id="nueva-conversacion" hidden>Nueva conversación</button>
+        <h3 data-i18n="chat.titulo">Preguntar sobre este tema</h3>
+        <button type="button" class="enlace" id="nueva-conversacion" hidden data-i18n="chat.nueva">Nueva conversación</button>
       </div>
 
       <div class="chat-clave" id="chat-clave">
-        <p class="ayuda">
+        <p class="ayuda" data-i18n-html="chat.clave-ayuda">
           Para chatear, pega tu clave de API de Anthropic. Se guarda solo en este navegador,
           nunca en el código ni en GitHub. Créala en
           <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.
         </p>
         <div class="fila">
           <input type="password" id="clave" placeholder="sk-ant-..." autocomplete="off" />
-          <button type="button" id="guardar-clave">Guardar</button>
+          <button type="button" id="guardar-clave" data-i18n="chat.guardar">Guardar</button>
         </div>
       </div>
 
       <div class="chat-mensajes" id="chat-mensajes"></div>
       <form class="chat-form" id="chat-form" hidden>
-        <textarea id="pregunta" rows="2" placeholder="Ej.: ¿Cuándo conviene usar esto? Dame un ejercicio."></textarea>
-        <button type="submit" id="enviar">Enviar</button>
+        <textarea id="pregunta" rows="2" placeholder="Ej.: ¿Cuándo conviene usar esto? Dame un ejercicio." data-i18n-placeholder="chat.pregunta"></textarea>
+        <button type="submit" id="enviar" data-i18n="chat.enviar">Enviar</button>
       </form>
       <p class="ayuda chat-pie" id="chat-pie" hidden>
-        Cada pregunta se cobra a tu cuenta de Anthropic.
-        <button type="button" class="enlace" id="borrar-clave">Quitar mi clave</button>
+        <span data-i18n="chat.costo">Cada pregunta se cobra a tu cuenta de Anthropic.</span>
+        <button type="button" class="enlace" id="borrar-clave" data-i18n="chat.quitar-clave">Quitar mi clave</button>
       </p>
     </section>
     </div>
   </aside>
-  <button class="pestana" id="pestana" hidden title="Abrir el panel">
+  <button class="pestana" id="pestana" hidden title="Abrir el panel" data-i18n-title="mapa.abrir-panel">
     <span aria-hidden="true">‹</span> <span id="pestana-titulo"></span>
   </button>
 
+  <script src="js/idioma.js"></script>
   <script src="js/datos.js" data-scripts="js/markdown.js js/conocimiento.js módulo:js/chat.js"></script>
 </body>
 </html>

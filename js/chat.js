@@ -138,7 +138,7 @@ async function obtenerCliente() {
 function instrucciones(tema) {
   return [
     "Eres un tutor que ayuda a Yasmany a repasar lo que aprende en cursos de Udemy.",
-    "Responde en español, de forma clara y breve, con ejemplos de código cuando ayuden.",
+    traducir("chat.idioma-respuesta"),
     "Básate primero en sus apuntes del tema. Si agregas algo que no está en los apuntes, dilo.",
     "Puedes usar Markdown (títulos, listas, **negrita** y bloques de código).",
     "No incluyas etiquetas internas o de sistema en XML (como <reasoning>) en tu respuesta.",
@@ -193,7 +193,7 @@ form.addEventListener("submit", async (ev) => {
 
     const final = await stream.finalMessage();
     if (final.stop_reason === "refusal") {
-      respuesta.textContent = "Claude no pudo responder esta pregunta. Prueba a formularla de otra manera.";
+      respuesta.textContent = traducir("chat.rechazo");
       conversacion.pop();
       return;
     }
@@ -209,12 +209,12 @@ form.addEventListener("submit", async (ev) => {
     respuesta.classList.add("mensaje-error");
     respuesta.textContent =
       estado === 401
-        ? "La clave de API no es válida. Quítala y pega una nueva."
+        ? traducir("chat.error-401")
         : estado === 429
-        ? "Demasiadas preguntas seguidas. Espera un momento y vuelve a intentar."
+        ? traducir("chat.error-429")
         : estado === 400 && /credit/i.test(error?.message || "")
-        ? "Tu cuenta de Anthropic no tiene saldo. Agrega créditos en platform.claude.com."
-        : `No se pudo obtener respuesta (${error?.message || error}).`;
+        ? traducir("chat.error-saldo")
+        : traducir("chat.error", { detalle: error?.message || error });
   } finally {
     enviar.disabled = false;
   }

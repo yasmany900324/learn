@@ -47,18 +47,18 @@ const GitHub = (() => {
   }
 
   function explicar(estado, detalle) {
-    if (estado === 401) return "El token no es válido o venció. Desconéctate y pega uno nuevo.";
-    if (estado === 403) return `GitHub rechazó la operación. Revisa que el token tenga "Contents: Read and write" en este repositorio. (${detalle})`;
-    if (estado === 404) return "No encontré el repositorio o el archivo. Revisa que el token tenga acceso a este repositorio.";
-    if (estado === 409 || estado === 422) return `El repositorio cambió mientras guardabas. Recarga el editor e inténtalo de nuevo. (${detalle})`;
-    return `Error de GitHub ${estado}: ${detalle}`;
+    if (estado === 401) return traducir("github.401");
+    if (estado === 403) return traducir("github.403", { detalle });
+    if (estado === 404) return traducir("github.404");
+    if (estado === 409 || estado === 422) return traducir("github.409", { detalle });
+    return traducir("github.otro", { estado, detalle });
   }
 
   // Comprueba que el token puede escribir en el repositorio.
   async function verificar() {
     const datos = await api("");
     if (!datos.permissions?.push) {
-      throw new Error('El token puede leer pero no escribir. Dale el permiso "Contents: Read and write".');
+      throw new Error(traducir("github.solo-lectura"));
     }
     return datos.full_name;
   }
@@ -85,7 +85,7 @@ const GitHub = (() => {
     const { rama } = repo();
     const actual = await shaRama();
     if (base && base !== actual) {
-      const error = new Error("El repositorio cambió desde que abriste el editor. Recarga la página para traer la última versión y vuelve a hacer el cambio.");
+      const error = new Error(traducir("github.cambio"));
       error.status = 409;
       throw error;
     }

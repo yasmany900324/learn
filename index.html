@@ -3,42 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mis cursos de Udemy</title>
+  <title data-i18n-titulo="inicio.titulo-pagina">Learn</title>
   <link rel="stylesheet" href="css/estilos.css" />
 </head>
 <body>
   <header class="cabecera">
     <div class="contenedor">
-      <h1>Mis cursos de Udemy</h1>
-      <p class="subtitulo">Lo que estoy aprendiendo, mis apuntes y mis ejercicios.</p>
+      <div data-selector-idioma></div>
+      <h1>Learn</h1>
+      <p class="subtitulo" data-i18n="inicio.subtitulo">What I learn.</p>
       <div class="resumen" id="resumen"></div>
-      <a class="boton-mapa" href="conocimiento.html">Explorar lo que sé →</a>
-      <a class="boton-mapa boton-mapa-sec" href="editor.html">✎ Editar contenido</a>
+      <a class="boton-mapa" href="conocimiento.html"><span data-i18n="inicio.explorar">Explore knowledge</span> <svg class="icono-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="boton-mapa boton-mapa-sec" href="editor.html" data-i18n="inicio.editar">✎ Edit content</a>
     </div>
   </header>
 
   <main class="contenedor">
-    <section class="filtros" aria-label="Filtros">
-      <input type="search" id="buscador" placeholder="Buscar curso..." aria-label="Buscar curso" />
-      <select id="filtro-categoria" aria-label="Categoría">
-        <option value="">Todas las categorías</option>
+    <section class="filtros" aria-label="Filtros" data-i18n-aria-label="inicio.filtros">
+      <input type="search" id="buscador" placeholder="Buscar curso..." aria-label="Buscar curso" data-i18n-placeholder="inicio.buscar" data-i18n-aria-label="inicio.buscar-aria" />
+      <select id="filtro-categoria" aria-label="Categoría" data-i18n-aria-label="inicio.categoria">
+        <option value="" data-i18n="inicio.todas-categorias">Todas las categorías</option>
       </select>
-      <div class="chips" id="filtro-estado" role="group" aria-label="Estado">
-        <button class="chip activo" data-estado="">Todos</button>
-        <button class="chip" data-estado="en-curso">En curso</button>
-        <button class="chip" data-estado="pendiente">Pendientes</button>
-        <button class="chip" data-estado="completado">Completados</button>
+      <div class="chips" id="filtro-estado" role="group" aria-label="Estado" data-i18n-aria-label="inicio.estado">
+        <button class="chip activo" data-estado="" data-i18n="inicio.todos">Todos</button>
+        <button class="chip" data-estado="en-curso" data-i18n="inicio.en-curso">En curso</button>
+        <button class="chip" data-estado="pendiente" data-i18n="inicio.pendientes">Pendientes</button>
+        <button class="chip" data-estado="completado" data-i18n="inicio.completados">Completados</button>
       </div>
     </section>
 
     <section class="grilla" id="grilla" aria-live="polite"></section>
-    <p class="vacio" id="vacio" hidden>No hay cursos que coincidan con la búsqueda.</p>
+    <p class="vacio" id="vacio" hidden data-i18n="inicio.vacio">No hay cursos que coincidan con la búsqueda.</p>
   </main>
 
   <footer class="pie">
-    <div class="contenedor">Hecho con HTML, CSS y JavaScript.</div>
+    <div class="contenedor" data-i18n="inicio.pie">Hecho con HTML, CSS y JavaScript.</div>
   </footer>
 
+  <script src="js/idioma.js"></script>
   <script src="js/datos.js" data-scripts="js/comun.js js/inicio.js"></script>
 </body>
 </html>

@@ -1,0 +1,405 @@
+// Idioma del sitio (español / inglés).
+//
+// - El idioma elegido se guarda en este navegador (localStorage "idioma").
+// - En el HTML: data-i18n="clave" cambia el texto; data-i18n-html="clave" el HTML;
+//   data-i18n-placeholder, data-i18n-title y data-i18n-aria-label cambian esos atributos.
+// - En JavaScript: t("clave") o t("clave", { n: 3 }) para textos con {n}.
+// - Un elemento con [data-selector-idioma] recibe los botones Español / English.
+
+const TEXTOS = {
+  es: {
+    "idioma.etiqueta": "Idioma",
+
+    // Comunes
+    "estado.pendiente": "Pendiente",
+    "estado.en-curso": "En curso",
+    "estado.completado": "Completado",
+    "comun.mis-cursos": "← Mis cursos",
+    "comun.lo-que-se": "Lo que sé",
+    "datos.error":
+      "No pude cargar los datos. Abre la página desde GitHub Pages o con un servidor local " +
+      "(por ejemplo, Live Server en VS Code), no con doble clic.",
+
+    // Inicio
+    "inicio.titulo-pagina": "Learn",
+    "inicio.subtitulo": "Lo que aprendo.",
+    "inicio.explorar": "Explorar lo que sé",
+    "inicio.editar": "✎ Editar contenido",
+    "inicio.filtros": "Filtros",
+    "inicio.buscar": "Buscar curso...",
+    "inicio.buscar-aria": "Buscar curso",
+    "inicio.categoria": "Categoría",
+    "inicio.todas-categorias": "Todas las categorías",
+    "inicio.estado": "Estado",
+    "inicio.todos": "Todos",
+    "inicio.en-curso": "En curso",
+    "inicio.pendientes": "Pendientes",
+    "inicio.completados": "Completados",
+    "inicio.vacio": "No hay cursos que coincidan con la búsqueda.",
+    "inicio.pie": "Hecho con HTML, CSS y JavaScript.",
+    "inicio.resumen-cursos": "cursos",
+    "inicio.resumen-en-curso": "en curso",
+    "inicio.resumen-completados": "completados",
+    "inicio.general": "General",
+    "inicio.progreso": "{n}% completado",
+
+    // Curso
+    "curso.titulo-pagina": "Curso",
+    "curso.volver": "← Todos los cursos",
+    "curso.editar": "✎ Editar este curso",
+    "curso.secciones": "Secciones",
+    "curso.apuntes": "Mis apuntes",
+    "curso.apuntes-ayuda": "Se guardan automáticamente en este navegador.",
+    "curso.apuntes-placeholder": "Escribe aquí lo que vas aprendiendo...",
+    "curso.no-encontrado": "No encontré ese curso",
+    "curso.no-encontrado-ayuda": 'Revisa el <code>id</code> del curso en el <a href="editor.html">editor</a>.',
+    "curso.abrir-udemy": "Abrir en Udemy",
+    "curso.ejercicios": "Ver mis ejercicios",
+    "curso.sin-secciones": "Agrega secciones desde el editor.",
+    "curso.guardando": "Guardando...",
+    "curso.guardado": "Guardado.",
+    "curso.progreso": "{n}% completado · {estado}",
+
+    // Lo que sé (mapa)
+    "mapa.titulo-pagina": "Lo que sé",
+    "mapa.buscar": "Buscar tema o etiqueta...",
+    "mapa.buscar-aria": "Buscar tema",
+    "mapa.grafo": "Mapa de temas",
+    "mapa.pista": "Arrastra los nodos, usa la rueda para hacer zoom y haz clic en un tema para abrirlo.",
+    "mapa.tirador": "Cambiar ancho del panel",
+    "mapa.tirador-title": "Arrastra para cambiar el ancho (doble clic: ancho normal)",
+    "mapa.minimizar": "Minimizar",
+    "mapa.minimizar-aria": "Minimizar panel",
+    "mapa.cerrar": "Cerrar",
+    "mapa.cerrar-aria": "Cerrar panel",
+    "mapa.editar": "✎ Editar este tema",
+    "mapa.relacionados": "Relacionados",
+    "mapa.abrir-panel": "Abrir el panel",
+    "mapa.otros": "Otros",
+    "mapa.cargando": "Cargando apuntes...",
+    "mapa.error-apuntes":
+      "No pude cargar <code>{archivo}</code>. Si abriste la página con doble clic, ábrela con un " +
+      "servidor local (por ejemplo, Live Server en VS Code) o desde GitHub Pages.",
+
+    // Chat
+    "chat.titulo": "Preguntar sobre este tema",
+    "chat.nueva": "Nueva conversación",
+    "chat.clave-ayuda":
+      "Para chatear, pega tu clave de API de Anthropic. Se guarda solo en este navegador, " +
+      'nunca en el código ni en GitHub. Créala en <a href="https://platform.claude.com/settings/keys" ' +
+      'target="_blank" rel="noopener">platform.claude.com</a>.',
+    "chat.guardar": "Guardar",
+    "chat.pregunta": "Ej.: ¿Cuándo conviene usar esto? Dame un ejercicio.",
+    "chat.enviar": "Enviar",
+    "chat.costo": "Cada pregunta se cobra a tu cuenta de Anthropic.",
+    "chat.quitar-clave": "Quitar mi clave",
+    "chat.rechazo": "Claude no pudo responder esta pregunta. Prueba a formularla de otra manera.",
+    "chat.error-401": "La clave de API no es válida. Quítala y pega una nueva.",
+    "chat.error-429": "Demasiadas preguntas seguidas. Espera un momento y vuelve a intentar.",
+    "chat.error-saldo": "Tu cuenta de Anthropic no tiene saldo. Agrega créditos en platform.claude.com.",
+    "chat.error": "No se pudo obtener respuesta ({detalle}).",
+    "chat.idioma-respuesta": "Responde en español, de forma clara y breve, con ejemplos de código cuando ayuden.",
+
+    // Editor
+    "editor.titulo-pagina": "Editor · Mis cursos",
+    "editor.subtitulo": "Agrega y modifica cursos, temas y apuntes. Cada cambio se guarda como un commit en GitHub.",
+    "editor.conectar-titulo": "Conectar con GitHub",
+    "editor.conectar-texto":
+      "Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.",
+    "editor.paso1":
+      'Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.',
+    "editor.paso2": "Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).",
+    "editor.paso3":
+      'En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.',
+    "editor.paso4": "En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.",
+    "editor.paso5": "Genera el token, cópialo y pégalo aquí.",
+    "editor.conectar": "Conectar",
+    "editor.conectado": "✓ Conectado a",
+    "editor.desconectar": "Desconectar (quitar token)",
+    "editor.cursos": "Cursos",
+    "editor.temas": "Temas y apuntes",
+    "editor.nuevo": "+ Nuevo",
+    "editor.curso": "Curso",
+    "editor.campo-titulo": "Título",
+    "editor.campo-id": "Identificador",
+    "editor.campo-id-title": "Minúsculas, números y guiones",
+    "editor.campo-id-ayuda-curso": "Se usa en la URL. No se puede cambiar después de crearlo.",
+    "editor.campo-instructor": "Instructor",
+    "editor.campo-categoria": "Categoría",
+    "editor.campo-estado": "Estado",
+    "editor.campo-udemy": "Enlace a Udemy",
+    "editor.campo-carpeta": "Carpeta de ejercicios",
+    "editor.campo-descripcion": "Descripción",
+    "editor.campo-secciones": "Secciones",
+    "editor.campo-secciones-placeholder": "Una sección por línea",
+    "editor.campo-secciones-ayuda": "Una por línea.",
+    "editor.guardar": "Guardar en GitHub",
+    "editor.eliminar-curso": "Eliminar curso",
+    "editor.tema": "Tema",
+    "editor.campo-id-ayuda-tema": "Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.",
+    "editor.campo-curso": "Curso",
+    "editor.campo-etiquetas": "Etiquetas",
+    "editor.campo-etiquetas-ayuda": "Separadas por comas.",
+    "editor.conectado-con": "Conectado con",
+    "editor.apuntes": "Apuntes (Markdown)",
+    "editor.ver-previa": "Ver vista previa",
+    "editor.volver-editar": "Volver a editar",
+    "editor.apuntes-placeholder": "# Título\n\n- Lo que aprendí...\n\n```js\ncódigo de ejemplo\n```",
+    "editor.eliminar-tema": "Eliminar tema",
+    "editor.vacio": "Elige un elemento de la lista o crea uno nuevo.",
+    "editor.ver-commit": " Ver el commit",
+    "editor.conectando": "Conectando con GitHub…",
+    "editor.sin-guardar": "Tienes cambios sin guardar. ¿Descartarlos?",
+    "editor.editar-curso": "Editar curso",
+    "editor.nuevo-curso": "Nuevo curso",
+    "editor.curso-existe": 'Ya existe un curso con el identificador "{id}".',
+    "editor.aviso-temas": '\n\n{n} tema(s) del mapa quedarán sin curso (se verán como "Otros").',
+    "editor.confirmar-eliminar-curso": '¿Eliminar el curso "{titulo}"?{aviso}',
+    "editor.editar-tema": "Editar tema",
+    "editor.nuevo-tema": "Nuevo tema",
+    "editor.sin-curso": "(Sin curso)",
+    "editor.sin-otros-temas": "Todavía no hay otros temas.",
+    "editor.cargando-apuntes": "Cargando apuntes…",
+    "editor.error-apuntes": "No pude leer los apuntes: {detalle}",
+    "editor.sin-apuntes": "(Sin apuntes)",
+    "editor.tema-existe": 'Ya existe un tema con el identificador "{id}".',
+    "editor.confirmar-eliminar-tema": '¿Eliminar el tema "{titulo}" y sus apuntes?',
+    "editor.guardando": "Guardando en GitHub…",
+    "editor.guardado": "Guardado. La página publicada se actualiza en 1 o 2 minutos.",
+
+    // GitHub
+    "github.401": "El token no es válido o venció. Desconéctate y pega uno nuevo.",
+    "github.403": 'GitHub rechazó la operación. Revisa que el token tenga "Contents: Read and write" en este repositorio. ({detalle})',
+    "github.404": "No encontré el repositorio o el archivo. Revisa que el token tenga acceso a este repositorio.",
+    "github.409": "El repositorio cambió mientras guardabas. Recarga el editor e inténtalo de nuevo. ({detalle})",
+    "github.otro": "Error de GitHub {estado}: {detalle}",
+    "github.solo-lectura": 'El token puede leer pero no escribir. Dale el permiso "Contents: Read and write".',
+    "github.cambio":
+      "El repositorio cambió desde que abriste el editor. Recarga la página para traer la última versión y vuelve a hacer el cambio.",
+  },
+
+  en: {
+    "idioma.etiqueta": "Language",
+
+    // Common
+    "estado.pendiente": "Not started",
+    "estado.en-curso": "In progress",
+    "estado.completado": "Completed",
+    "comun.mis-cursos": "← My courses",
+    "comun.lo-que-se": "What I Know",
+    "datos.error":
+      "Couldn't load the data. Open the page from GitHub Pages or with a local server " +
+      "(for example, Live Server in VS Code), not by double-clicking the file.",
+
+    // Home
+    "inicio.titulo-pagina": "Learn",
+    "inicio.subtitulo": "What I learn.",
+    "inicio.explorar": "Explore knowledge",
+    "inicio.editar": "✎ Edit content",
+    "inicio.filtros": "Filters",
+    "inicio.buscar": "Search courses...",
+    "inicio.buscar-aria": "Search courses",
+    "inicio.categoria": "Category",
+    "inicio.todas-categorias": "All categories",
+    "inicio.estado": "Status",
+    "inicio.todos": "All",
+    "inicio.en-curso": "In progress",
+    "inicio.pendientes": "Not started",
+    "inicio.completados": "Completed",
+    "inicio.vacio": "No courses match your search.",
+    "inicio.pie": "Made with HTML, CSS and JavaScript.",
+    "inicio.resumen-cursos": "courses",
+    "inicio.resumen-en-curso": "in progress",
+    "inicio.resumen-completados": "completed",
+    "inicio.general": "General",
+    "inicio.progreso": "{n}% complete",
+
+    // Course
+    "curso.titulo-pagina": "Course",
+    "curso.volver": "← All courses",
+    "curso.editar": "✎ Edit this course",
+    "curso.secciones": "Sections",
+    "curso.apuntes": "My notes",
+    "curso.apuntes-ayuda": "Saved automatically in this browser.",
+    "curso.apuntes-placeholder": "Write what you're learning here...",
+    "curso.no-encontrado": "Course not found",
+    "curso.no-encontrado-ayuda": 'Check the course <code>id</code> in the <a href="editor.html">editor</a>.',
+    "curso.abrir-udemy": "Open in Udemy",
+    "curso.ejercicios": "See my exercises",
+    "curso.sin-secciones": "Add sections from the editor.",
+    "curso.guardando": "Saving...",
+    "curso.guardado": "Saved.",
+    "curso.progreso": "{n}% complete · {estado}",
+
+    // What I Know (map)
+    "mapa.titulo-pagina": "What I Know",
+    "mapa.buscar": "Search topic or tag...",
+    "mapa.buscar-aria": "Search topic",
+    "mapa.grafo": "Topic map",
+    "mapa.pista": "Drag the nodes, use the wheel to zoom and click a topic to open it.",
+    "mapa.tirador": "Resize panel",
+    "mapa.tirador-title": "Drag to resize (double-click: default width)",
+    "mapa.minimizar": "Minimize",
+    "mapa.minimizar-aria": "Minimize panel",
+    "mapa.cerrar": "Close",
+    "mapa.cerrar-aria": "Close panel",
+    "mapa.editar": "✎ Edit this topic",
+    "mapa.relacionados": "Related",
+    "mapa.abrir-panel": "Open the panel",
+    "mapa.otros": "Other",
+    "mapa.cargando": "Loading notes...",
+    "mapa.error-apuntes":
+      "Couldn't load <code>{archivo}</code>. If you opened the page by double-clicking, open it with a " +
+      "local server (for example, Live Server in VS Code) or from GitHub Pages.",
+
+    // Chat
+    "chat.titulo": "Ask about this topic",
+    "chat.nueva": "New conversation",
+    "chat.clave-ayuda":
+      "To chat, paste your Anthropic API key. It's stored only in this browser, " +
+      'never in the code or on GitHub. Create one at <a href="https://platform.claude.com/settings/keys" ' +
+      'target="_blank" rel="noopener">platform.claude.com</a>.',
+    "chat.guardar": "Save",
+    "chat.pregunta": "E.g.: When should I use this? Give me an exercise.",
+    "chat.enviar": "Send",
+    "chat.costo": "Each question is billed to your Anthropic account.",
+    "chat.quitar-clave": "Remove my key",
+    "chat.rechazo": "Claude couldn't answer this question. Try asking it a different way.",
+    "chat.error-401": "The API key isn't valid. Remove it and paste a new one.",
+    "chat.error-429": "Too many questions in a row. Wait a moment and try again.",
+    "chat.error-saldo": "Your Anthropic account has no credit. Add credits at platform.claude.com.",
+    "chat.error": "Couldn't get an answer ({detalle}).",
+    "chat.idioma-respuesta": "Answer in English, clearly and briefly, with code examples when they help.",
+
+    // Editor
+    "editor.titulo-pagina": "Editor · My courses",
+    "editor.subtitulo": "Add and edit courses, topics and notes. Each change is saved as a commit on GitHub.",
+    "editor.conectar-titulo": "Connect to GitHub",
+    "editor.conectar-texto":
+      "To save changes, the page needs a GitHub token. It's stored <strong>only in this browser</strong>, never in the code.",
+    "editor.paso1":
+      'Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.',
+    "editor.paso2": "Give it a name and an <strong>expiration date</strong> (for example, 90 days).",
+    "editor.paso3":
+      'Under <strong>Repository access</strong> choose <em>Only select repositories</em> and select only <code id="nombre-repo"></code>.',
+    "editor.paso4": "Under <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> to <em>Read and write</em>. Nothing else.",
+    "editor.paso5": "Generate the token, copy it and paste it here.",
+    "editor.conectar": "Connect",
+    "editor.conectado": "✓ Connected to",
+    "editor.desconectar": "Disconnect (remove token)",
+    "editor.cursos": "Courses",
+    "editor.temas": "Topics and notes",
+    "editor.nuevo": "+ New",
+    "editor.curso": "Course",
+    "editor.campo-titulo": "Title",
+    "editor.campo-id": "Identifier",
+    "editor.campo-id-title": "Lowercase letters, numbers and hyphens",
+    "editor.campo-id-ayuda-curso": "Used in the URL. It can't be changed after it's created.",
+    "editor.campo-instructor": "Instructor",
+    "editor.campo-categoria": "Category",
+    "editor.campo-estado": "Status",
+    "editor.campo-udemy": "Udemy link",
+    "editor.campo-carpeta": "Exercises folder",
+    "editor.campo-descripcion": "Description",
+    "editor.campo-secciones": "Sections",
+    "editor.campo-secciones-placeholder": "One section per line",
+    "editor.campo-secciones-ayuda": "One per line.",
+    "editor.guardar": "Save to GitHub",
+    "editor.eliminar-curso": "Delete course",
+    "editor.tema": "Topic",
+    "editor.campo-id-ayuda-tema": "Used for the notes file. It can't be changed after it's created.",
+    "editor.campo-curso": "Course",
+    "editor.campo-etiquetas": "Tags",
+    "editor.campo-etiquetas-ayuda": "Separated by commas.",
+    "editor.conectado-con": "Connected to",
+    "editor.apuntes": "Notes (Markdown)",
+    "editor.ver-previa": "Show preview",
+    "editor.volver-editar": "Back to editing",
+    "editor.apuntes-placeholder": "# Title\n\n- What I learned...\n\n```js\nexample code\n```",
+    "editor.eliminar-tema": "Delete topic",
+    "editor.vacio": "Pick an item from the list or create a new one.",
+    "editor.ver-commit": " See the commit",
+    "editor.conectando": "Connecting to GitHub…",
+    "editor.sin-guardar": "You have unsaved changes. Discard them?",
+    "editor.editar-curso": "Edit course",
+    "editor.nuevo-curso": "New course",
+    "editor.curso-existe": 'A course with the identifier "{id}" already exists.',
+    "editor.aviso-temas": '\n\n{n} topic(s) on the map will be left without a course (shown as "Other").',
+    "editor.confirmar-eliminar-curso": 'Delete the course "{titulo}"?{aviso}',
+    "editor.editar-tema": "Edit topic",
+    "editor.nuevo-tema": "New topic",
+    "editor.sin-curso": "(No course)",
+    "editor.sin-otros-temas": "There are no other topics yet.",
+    "editor.cargando-apuntes": "Loading notes…",
+    "editor.error-apuntes": "Couldn't read the notes: {detalle}",
+    "editor.sin-apuntes": "(No notes)",
+    "editor.tema-existe": 'A topic with the identifier "{id}" already exists.',
+    "editor.confirmar-eliminar-tema": 'Delete the topic "{titulo}" and its notes?',
+    "editor.guardando": "Saving to GitHub…",
+    "editor.guardado": "Saved. The published page updates in 1 or 2 minutes.",
+
+    // GitHub
+    "github.401": "The token isn't valid or has expired. Disconnect and paste a new one.",
+    "github.403": 'GitHub rejected the operation. Check that the token has "Contents: Read and write" on this repository. ({detalle})',
+    "github.404": "Couldn't find the repository or the file. Check that the token has access to this repository.",
+    "github.409": "The repository changed while you were saving. Reload the editor and try again. ({detalle})",
+    "github.otro": "GitHub error {estado}: {detalle}",
+    "github.solo-lectura": 'The token can read but not write. Give it the "Contents: Read and write" permission.',
+    "github.cambio":
+      "The repository changed since you opened the editor. Reload the page to get the latest version and make the change again.",
+  },
+};
+
+const IDIOMAS = { es: "Español", en: "English" };
+
+const IDIOMA = (() => {
+  const guardado = localStorage.getItem("idioma");
+  if (guardado in TEXTOS) return guardado;
+  return (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+})();
+
+function t(clave, vars = {}) {
+  const texto = TEXTOS[IDIOMA][clave] ?? TEXTOS.es[clave] ?? clave;
+  return texto.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+}
+
+// Alias para usar en los demás scripts (ahí "t" suele ser una variable local).
+const traducir = t;
+
+function traducirPagina(raiz = document) {
+  document.documentElement.lang = IDIOMA;
+  raiz.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  raiz.querySelectorAll("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
+  for (const atributo of ["placeholder", "title", "aria-label"]) {
+    const dato = "i18n" + atributo.replace(/(^|-)(\w)/g, (_, __, l) => l.toUpperCase());
+    raiz.querySelectorAll(`[data-i18n-${atributo}]`).forEach((el) => el.setAttribute(atributo, t(el.dataset[dato])));
+  }
+  const titulo = document.querySelector("title[data-i18n-titulo]");
+  if (titulo) document.title = t(titulo.dataset.i18nTitulo);
+}
+
+function pintarSelectorIdioma() {
+  document.querySelectorAll("[data-selector-idioma]").forEach((caja) => {
+    caja.classList.add("selector-idioma");
+    caja.setAttribute("role", "group");
+    caja.setAttribute("aria-label", t("idioma.etiqueta"));
+    caja.replaceChildren(
+      ...Object.entries(IDIOMAS).map(([codigo, nombre]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.lang = codigo;
+        b.textContent = nombre;
+        b.setAttribute("aria-pressed", String(codigo === IDIOMA));
+        b.addEventListener("click", () => {
+          if (codigo === IDIOMA) return;
+          localStorage.setItem("idioma", codigo);
+          location.reload(); // vuelve a pintar todo, también lo que arma JavaScript
+        });
+        return b;
+      })
+    );
+  });
+}
+
+traducirPagina();
+pintarSelectorIdioma();

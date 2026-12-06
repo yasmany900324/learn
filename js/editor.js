@@ -32,7 +32,7 @@ function estado(texto, tipo = "info", enlace) {
     a.href = enlace;
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = " Ver el commit";
+    a.textContent = traducir("editor.ver-commit");
     caja.append(a);
   }
   clearTimeout(estado.t);
@@ -51,7 +51,7 @@ async function iniciar() {
   if (!hayToken) return;
 
   try {
-    estado("Conectando con GitHub…");
+    estado(traducir("editor.conectando"));
     $("repo-conectado").textContent = await GitHub.verificar();
     await cargar();
     $("zona-editor").hidden = false;
@@ -159,7 +159,7 @@ document.addEventListener("input", (ev) => {
   if (ev.target.closest(".formulario")) sinGuardar = true;
 });
 function confirmarSalida() {
-  return !sinGuardar || confirm("Tienes cambios sin guardar. ¿Descartarlos?");
+  return !sinGuardar || confirm(traducir("editor.sin-guardar"));
 }
 addEventListener("beforeunload", (ev) => {
   if (sinGuardar) ev.preventDefault();
@@ -178,7 +178,7 @@ function abrirCurso(id) {
   const c = cursos.find((x) => x.id === id) || { estado: "pendiente", secciones: [] };
   f.hidden = false;
   $("form-tema").hidden = true;
-  $("titulo-curso").textContent = id ? "Editar curso" : "Nuevo curso";
+  $("titulo-curso").textContent = id ? traducir("editor.editar-curso") : traducir("editor.nuevo-curso");
   f.titulo.value = c.titulo || "";
   f.identificador.value = c.id || "";
   f.identificador.readOnly = !!id;
@@ -198,7 +198,7 @@ $("form-curso").addEventListener("submit", async (ev) => {
   const f = ev.target;
   const id = f.identificador.value.trim();
   const esNuevo = !seleccion;
-  if (esNuevo && cursos.some((c) => c.id === id)) return estado(`Ya existe un curso con el identificador "${id}".`, "error");
+  if (esNuevo && cursos.some((c) => c.id === id)) return estado(traducir("editor.curso-existe", { id }), "error");
 
   const curso = {
     id,
@@ -224,8 +224,8 @@ $("eliminar-curso").addEventListener("click", async () => {
   const c = cursos.find((x) => x.id === seleccion);
   if (!c) return;
   const usados = temas.filter((t) => t.curso === c.id).length;
-  const aviso = usados ? `\n\n${usados} tema(s) del mapa quedarán sin curso (se verán como "Otros").` : "";
-  if (!confirm(`¿Eliminar el curso "${c.titulo}"?${aviso}`)) return;
+  const aviso = usados ? traducir("editor.aviso-temas", { n: usados }) : "";
+  if (!confirm(traducir("editor.confirmar-eliminar-curso", { titulo: c.titulo, aviso }))) return;
   const nuevos = cursos.filter((x) => x.id !== c.id);
   await guardar([{ ruta: RUTA_CURSOS, contenido: aJson(nuevos) }], `Eliminar curso: ${c.titulo}`, () => (cursos = nuevos), null);
 });
@@ -236,14 +236,14 @@ async function abrirTema(id) {
   const t = temas.find((x) => x.id === id) || { etiquetas: [], conexiones: [] };
   f.hidden = false;
   $("form-curso").hidden = true;
-  $("titulo-tema").textContent = id ? "Editar tema" : "Nuevo tema";
+  $("titulo-tema").textContent = id ? traducir("editor.editar-tema") : traducir("editor.nuevo-tema");
   f.titulo.value = t.titulo || "";
   f.identificador.value = t.id || "";
   f.identificador.readOnly = !!id;
   f.etiquetas.value = (t.etiquetas || []).join(", ");
 
   $("select-curso").replaceChildren(
-    Object.assign(document.createElement("option"), { value: "", textContent: "(Sin curso)" }),
+    Object.assign(document.createElement("option"), { value: "", textContent: traducir("editor.sin-curso") }),
     ...cursos.map((c) => Object.assign(document.createElement("option"), { value: c.id, textContent: c.titulo }))
   );
   f.curso.value = t.curso || "";
@@ -263,13 +263,13 @@ async function abrirTema(id) {
         return label;
       })
   );
-  if (temas.length <= (id ? 1 : 0)) $("conexiones").textContent = "Todavía no hay otros temas.";
+  if (temas.length <= (id ? 1 : 0)) $("conexiones").textContent = traducir("editor.sin-otros-temas");
 
   $("previa").hidden = true;
   $("apuntes").hidden = false;
-  $("ver-previa").textContent = "Ver vista previa";
+  $("ver-previa").textContent = traducir("editor.ver-previa");
   $("eliminar-tema").hidden = !id;
-  f.apuntes.value = id ? "Cargando apuntes…" : "";
+  f.apuntes.value = id ? traducir("editor.cargando-apuntes") : "";
   f.apuntes.disabled = !!id;
   f.titulo.focus();
 
@@ -280,7 +280,7 @@ async function abrirTema(id) {
       f.apuntes.value = texto ?? "";
     } catch (error) {
       f.apuntes.value = "";
-      estado(`No pude leer los apuntes: ${error.message}`, "error");
+      estado(traducir("editor.error-apuntes", { detalle: error.message }), "error");
     } finally {
       f.apuntes.disabled = false;
     }
@@ -289,10 +289,10 @@ async function abrirTema(id) {
 
 $("ver-previa").addEventListener("click", () => {
   const verPrevia = $("previa").hidden;
-  $("previa").innerHTML = markdownAHtml($("apuntes").value) || "<p class='ayuda'>(Sin apuntes)</p>";
+  $("previa").innerHTML = markdownAHtml($("apuntes").value) || `<p class='ayuda'>${traducir("editor.sin-apuntes")}</p>`;
   $("previa").hidden = !verPrevia;
   $("apuntes").hidden = verPrevia;
-  $("ver-previa").textContent = verPrevia ? "Volver a editar" : "Ver vista previa";
+  $("ver-previa").textContent = verPrevia ? traducir("editor.volver-editar") : traducir("editor.ver-previa");
 });
 
 $("form-tema").addEventListener("submit", async (ev) => {
@@ -301,7 +301,7 @@ $("form-tema").addEventListener("submit", async (ev) => {
   if (f.apuntes.disabled) return;
   const id = f.identificador.value.trim();
   const esNuevo = !seleccion;
-  if (esNuevo && temas.some((t) => t.id === id)) return estado(`Ya existe un tema con el identificador "${id}".`, "error");
+  if (esNuevo && temas.some((t) => t.id === id)) return estado(traducir("editor.tema-existe", { id }), "error");
 
   const marcados = [...$("conexiones").querySelectorAll("input:checked")].map((c) => c.value);
   const anterior = temas.find((t) => t.id === id);
@@ -333,7 +333,7 @@ $("form-tema").addEventListener("submit", async (ev) => {
 $("eliminar-tema").addEventListener("click", async () => {
   const t = temas.find((x) => x.id === seleccion);
   if (!t) return;
-  if (!confirm(`¿Eliminar el tema "${t.titulo}" y sus apuntes?`)) return;
+  if (!confirm(traducir("editor.confirmar-eliminar-tema", { titulo: t.titulo }))) return;
   const nuevos = temas
     .filter((x) => x.id !== t.id)
     .map((x) => ({ ...x, conexiones: (x.conexiones || []).filter((c) => c !== t.id) }));
@@ -352,7 +352,7 @@ $("eliminar-tema").addEventListener("click", async () => {
 async function guardar(cambios, mensaje, aplicar, abrirDespues) {
   const botones = document.querySelectorAll(".acciones-form button");
   botones.forEach((b) => (b.disabled = true));
-  estado("Guardando en GitHub…");
+  estado(traducir("editor.guardando"));
   try {
     const nuevo = await GitHub.commit(cambios, mensaje, base);
     base = nuevo.sha;
@@ -361,7 +361,7 @@ async function guardar(cambios, mensaje, aplicar, abrirDespues) {
     if (abrirDespues) abrir(abrirDespues);
     else cerrarFormularios();
     pintarLista();
-    estado("Guardado. La página publicada se actualiza en 1 o 2 minutos.", "ok", nuevo.html_url);
+    estado(traducir("editor.guardado"), "ok", nuevo.html_url);
   } catch (error) {
     estado(error.message, "error");
   } finally {

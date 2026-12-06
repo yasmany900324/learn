@@ -199,7 +199,7 @@ const leyenda = document.getElementById("leyenda");
 idsCurso.forEach((id, i) => {
   const item = document.createElement("span");
   item.innerHTML = `<i style="background:${PALETA[i % PALETA.length]}"></i>`;
-  item.append(cursoPorId[id]?.titulo || "Otros");
+  item.append(cursoPorId[id]?.titulo || traducir("mapa.otros"));
   leyenda.append(item);
 });
 
@@ -242,7 +242,7 @@ async function abrirTema(id) {
   );
 
   const contenido = document.getElementById("panel-contenido");
-  contenido.innerHTML = `<h2>${escapar(t.titulo)}</h2><p class="ayuda">Cargando apuntes...</p>`;
+  contenido.innerHTML = `<h2>${escapar(t.titulo)}</h2><p class="ayuda">${traducir("mapa.cargando")}</p>`;
   restaurarPanel();
 
   try {
@@ -256,8 +256,7 @@ async function abrirTema(id) {
   } catch {
     apuntesAbiertos = "";
     contenido.innerHTML =
-      `<h2>${escapar(t.titulo)}</h2><p class="ayuda">No pude cargar <code>${escapar(t.archivo)}</code>. ` +
-      `Si abriste la página con doble clic, ábrela con un servidor local (por ejemplo, Live Server en VS Code) o desde GitHub Pages.</p>`;
+      `<h2>${escapar(t.titulo)}</h2><p class="ayuda">${traducir("mapa.error-apuntes", { archivo: escapar(t.archivo) })}</p>`;
   }
 
   document.dispatchEvent(new CustomEvent("tema-abierto", { detail: { tema: t } }));

@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor · Mis cursos</title>
+  <title data-i18n-titulo="editor.titulo-pagina">Editor · Mis cursos</title>
   <link rel="stylesheet" href="css/estilos.css" />
   <link rel="stylesheet" href="css/editor.css" />
 </head>
 <body>
   <header class="cabecera cabecera-curso">
     <div class="contenedor">
-      <a href="index.html" class="volver">← Mis cursos</a> ·
-      <a href="conocimiento.html" class="volver">What I Know</a>
+      <div data-selector-idioma></div>
+      <a href="index.html" class="volver" data-i18n="comun.mis-cursos">← Mis cursos</a> ·
+      <a href="conocimiento.html" class="volver" data-i18n="comun.lo-que-se">What I Know</a>
       <h1>Editor</h1>
-      <p class="subtitulo">Agrega y modifica cursos, temas y apuntes. Cada cambio se guarda como un commit en GitHub.</p>
+      <p class="subtitulo" data-i18n="editor.subtitulo">Agrega y modifica cursos, temas y apuntes. Cada cambio se guarda como un commit en GitHub.</p>
     </div>
   </header>
 
@@ -21,98 +22,98 @@
     <!-- Conexión -->
     <section class="panel" id="conexion">
       <div id="sin-token">
-        <h2>Conectar con GitHub</h2>
-        <p>Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.</p>
+        <h2 data-i18n="editor.conectar-titulo">Conectar con GitHub</h2>
+        <p data-i18n-html="editor.conectar-texto">Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.</p>
         <ol class="pasos">
-          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.</li>
-          <li>Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).</li>
-          <li>En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.</li>
-          <li>En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.</li>
-          <li>Genera el token, cópialo y pégalo aquí.</li>
+          <li data-i18n-html="editor.paso1">Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.</li>
+          <li data-i18n-html="editor.paso2">Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).</li>
+          <li data-i18n-html="editor.paso3">En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.</li>
+          <li data-i18n-html="editor.paso4">En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.</li>
+          <li data-i18n="editor.paso5">Genera el token, cópialo y pégalo aquí.</li>
         </ol>
         <div class="fila-token">
           <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" />
-          <button class="boton" id="conectar">Conectar</button>
+          <button class="boton" id="conectar" data-i18n="editor.conectar">Conectar</button>
         </div>
         <p class="ayuda" id="error-conexion"></p>
       </div>
       <div id="con-token" hidden>
-        <p>✓ Conectado a <strong id="repo-conectado"></strong>.
-          <button class="enlace" id="desconectar">Desconectar (quitar token)</button>
+        <p><span data-i18n="editor.conectado">✓ Conectado a</span> <strong id="repo-conectado"></strong>.
+          <button class="enlace" id="desconectar" data-i18n="editor.desconectar">Desconectar (quitar token)</button>
         </p>
       </div>
     </section>
 
     <div id="zona-editor" hidden>
       <nav class="pestanas" role="tablist">
-        <button class="pestana activa" data-vista="cursos" role="tab">Cursos</button>
-        <button class="pestana" data-vista="temas" role="tab">Temas y apuntes</button>
+        <button class="pestana activa" data-vista="cursos" role="tab" data-i18n="editor.cursos">Cursos</button>
+        <button class="pestana" data-vista="temas" role="tab" data-i18n="editor.temas">Temas y apuntes</button>
       </nav>
 
       <div class="editor">
         <aside class="lista">
-          <button class="boton boton-secundario nuevo" id="nuevo">+ Nuevo</button>
+          <button class="boton boton-secundario nuevo" id="nuevo" data-i18n="editor.nuevo">+ Nuevo</button>
           <ul id="lista"></ul>
         </aside>
 
         <!-- Formulario de curso -->
         <form class="panel formulario" id="form-curso" hidden>
-          <h2 id="titulo-curso">Curso</h2>
-          <label>Título <input name="titulo" required /></label>
-          <label>Identificador <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" required />
-            <small>Se usa en la URL. No se puede cambiar después de crearlo.</small></label>
+          <h2 id="titulo-curso" data-i18n="editor.curso">Curso</h2>
+          <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
+          <label><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
+            <small data-i18n="editor.campo-id-ayuda-curso">Se usa en la URL. No se puede cambiar después de crearlo.</small></label>
           <div class="dos">
-            <label>Instructor <input name="instructor" /></label>
-            <label>Categoría <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
+            <label><span data-i18n="editor.campo-instructor">Instructor</span> <input name="instructor" /></label>
+            <label><span data-i18n="editor.campo-categoria">Categoría</span> <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
           </div>
           <div class="dos">
-            <label>Estado
+            <label><span data-i18n="editor.campo-estado">Estado</span>
               <select name="estado">
-                <option value="pendiente">Pendiente</option>
-                <option value="en-curso">En curso</option>
-                <option value="completado">Completado</option>
+                <option value="pendiente" data-i18n="estado.pendiente">Pendiente</option>
+                <option value="en-curso" data-i18n="estado.en-curso">En curso</option>
+                <option value="completado" data-i18n="estado.completado">Completado</option>
               </select>
             </label>
-            <label>Enlace a Udemy <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
+            <label><span data-i18n="editor.campo-udemy">Enlace a Udemy</span> <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
           </div>
-          <label>Carpeta de ejercicios <input name="carpeta" placeholder="cursos/mi-curso/" /></label>
-          <label>Descripción <textarea name="descripcion" rows="3"></textarea></label>
-          <label>Secciones <textarea name="secciones" rows="7" placeholder="Una sección por línea"></textarea>
-            <small>Una por línea.</small></label>
+          <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" /></label>
+          <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
+          <label><span data-i18n="editor.campo-secciones">Secciones</span> <textarea name="secciones" rows="7" placeholder="Una sección por línea" data-i18n-placeholder="editor.campo-secciones-placeholder"></textarea>
+            <small data-i18n="editor.campo-secciones-ayuda">Una por línea.</small></label>
           <div class="acciones-form">
-            <button type="submit" class="boton">Guardar en GitHub</button>
-            <button type="button" class="boton-peligro" id="eliminar-curso">Eliminar curso</button>
+            <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
+            <button type="button" class="boton-peligro" id="eliminar-curso" data-i18n="editor.eliminar-curso">Eliminar curso</button>
           </div>
         </form>
 
         <!-- Formulario de tema -->
         <form class="panel formulario" id="form-tema" hidden>
-          <h2 id="titulo-tema">Tema</h2>
-          <label>Título <input name="titulo" required /></label>
-          <label>Identificador <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" required />
-            <small>Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.</small></label>
+          <h2 id="titulo-tema" data-i18n="editor.tema">Tema</h2>
+          <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
+          <label><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
+            <small data-i18n="editor.campo-id-ayuda-tema">Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.</small></label>
           <div class="dos">
-            <label>Curso <select name="curso" id="select-curso"></select></label>
-            <label>Etiquetas <input name="etiquetas" placeholder="javascript, dom, eventos" />
-              <small>Separadas por comas.</small></label>
+            <label><span data-i18n="editor.campo-curso">Curso</span> <select name="curso" id="select-curso"></select></label>
+            <label><span data-i18n="editor.campo-etiquetas">Etiquetas</span> <input name="etiquetas" placeholder="javascript, dom, eventos" />
+              <small data-i18n="editor.campo-etiquetas-ayuda">Separadas por comas.</small></label>
           </div>
           <fieldset>
-            <legend>Conectado con</legend>
+            <legend data-i18n="editor.conectado-con">Conectado con</legend>
             <div class="chips-check" id="conexiones"></div>
           </fieldset>
           <div class="apuntes-cabecera">
-            <span>Apuntes (Markdown)</span>
-            <button type="button" class="enlace" id="ver-previa">Ver vista previa</button>
+            <span data-i18n="editor.apuntes">Apuntes (Markdown)</span>
+            <button type="button" class="enlace" id="ver-previa" data-i18n="editor.ver-previa">Ver vista previa</button>
           </div>
-          <textarea name="apuntes" id="apuntes" rows="16" placeholder="# Título&#10;&#10;- Lo que aprendí...&#10;&#10;```js&#10;código de ejemplo&#10;```"></textarea>
+          <textarea name="apuntes" id="apuntes" rows="16" placeholder="# Título&#10;&#10;- Lo que aprendí...&#10;&#10;```js&#10;código de ejemplo&#10;```" data-i18n-placeholder="editor.apuntes-placeholder"></textarea>
           <article class="previa markdown" id="previa" hidden></article>
           <div class="acciones-form">
-            <button type="submit" class="boton">Guardar en GitHub</button>
-            <button type="button" class="boton-peligro" id="eliminar-tema">Eliminar tema</button>
+            <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
+            <button type="button" class="boton-peligro" id="eliminar-tema" data-i18n="editor.eliminar-tema">Eliminar tema</button>
           </div>
         </form>
 
-        <p class="vacio-editor" id="vacio-editor">Elige un elemento de la lista o crea uno nuevo.</p>
+        <p class="vacio-editor" id="vacio-editor" data-i18n="editor.vacio">Elige un elemento de la lista o crea uno nuevo.</p>
       </div>
     </div>
 
@@ -120,6 +121,7 @@
     <div class="estado-guardado" id="estado" role="status" hidden></div>
   </main>
 
+  <script src="js/idioma.js"></script>
   <script src="js/markdown.js"></script>
   <script src="js/github.js"></script>
   <script src="js/editor.js"></script>
