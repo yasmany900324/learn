@@ -139,7 +139,8 @@
       "accessibility"
     ],
     "conexiones": [
-      "flexbox"
+      "flexbox",
+      "wcag"
     ],
     "archivo": "conocimiento/html.md",
     "archivoEn": "conocimiento/en/html.md"
@@ -160,5 +161,24 @@
     "conexiones": [],
     "archivo": "conocimiento/flexbox.md",
     "archivoEn": "conocimiento/en/flexbox.md"
+  },
+  {
+    "id": "wcag",
+    "titulo": "WCAG",
+    "tituloEn": "WCAG",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "accesibilidad",
+      "estándares",
+      "a11y"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "standards",
+      "a11y"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/wcag.md",
+    "archivoEn": "conocimiento/en/wcag.md"
   }
 ]
