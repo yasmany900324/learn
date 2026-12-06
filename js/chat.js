@@ -14,6 +14,7 @@ const pie = $("chat-pie");
 const mensajes = $("chat-mensajes");
 const pregunta = $("pregunta");
 const enviar = $("enviar");
+const dictado = typeof activarDictado === "function" ? activarDictado(pregunta, enviar) : null;
 
 let historial = []; // conversación del tema abierto
 let idTema = null;
@@ -157,6 +158,7 @@ function instrucciones(tema) {
 
 form.addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  dictado?.detener();
   const texto = pregunta.value.trim();
   const tema = window.temaActual?.();
   if (!texto || !tema) return;

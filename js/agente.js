@@ -73,6 +73,7 @@
   const form = $(".agente-form");
   const entrada = form.querySelector("textarea");
   const enviar = $(".agente-enviar");
+  const dictado = typeof activarDictado === "function" ? activarDictado(entrada, enviar) : null;
   const deshacer = $(".agente-deshacer");
 
   $(".agente-boton-texto").textContent = traducir("agente.abrir");
@@ -553,6 +554,7 @@
   // ---------- Enviar ----------
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    dictado?.detener();
     const texto = entrada.value.trim();
     if (!texto || ocupado) return;
     entrada.value = "";

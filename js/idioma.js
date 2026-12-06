@@ -194,6 +194,10 @@ const TEXTOS = {
     "agente.deshacer": "↶ Deshacer último cambio",
     "agente.placeholder": "Pide un cambio o pregunta algo sobre el sitio…",
     "agente.enviar": "Enviar",
+    "dictado.empezar": "Dictar con la voz",
+    "dictado.detener": "Dejar de dictar",
+    "dictado.sin-permiso": "El navegador no tiene permiso para usar el micrófono. Actívalo en la configuración del sitio (el ícono a la izquierda de la dirección).",
+    "dictado.error": "No pude escuchar el micrófono ({detalle}).",
     "agente.bienvenida":
       "Puedo leer y cambiar cualquier parte del sitio: textos, temas, apuntes, diseño o código. " +
       "Antes de guardar algo te muestro el cambio y tú decides si se aplica.",
@@ -422,6 +426,10 @@ const TEXTOS = {
     "agente.deshacer": "↶ Undo last change",
     "agente.placeholder": "Ask for a change or a question about the site…",
     "agente.enviar": "Send",
+    "dictado.empezar": "Dictate with your voice",
+    "dictado.detener": "Stop dictating",
+    "dictado.sin-permiso": "The browser isn't allowed to use the microphone. Enable it in the site settings (the icon to the left of the address).",
+    "dictado.error": "Couldn't listen to the microphone ({detalle}).",
     "agente.bienvenida":
       "I can read and change any part of the site: text, topics, notes, design or code. " +
       "Before saving anything I show you the change and you decide whether to apply it.",
@@ -526,3 +534,64 @@ function pintarSelectorIdioma() {
 
 traducirPagina();
 pintarSelectorIdioma();
+
+// Dictado por voz (Web Speech API del navegador; funciona en Chrome y Edge).
+// Agrega un botón de micrófono antes de "referencia" que escribe lo que dices en "textarea",
+// en el idioma elegido. Si el navegador no lo soporta, no agrega nada y devuelve null.
+function activarDictado(textarea, referencia) {
+  const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reconocimiento) return null;
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-dictado";
+  boton.innerHTML =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/>' +
+    '<path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const marcar = (grabando) => {
+    boton.classList.toggle("grabando", grabando);
+    boton.setAttribute("aria-pressed", String(grabando));
+    boton.title = traducir(grabando ? "dictado.detener" : "dictado.empezar");
+    boton.setAttribute("aria-label", boton.title);
+  };
+  marcar(false);
+
+  // Usa la variante regional del navegador si coincide (es-UY, en-GB...).
+  const idiomaVoz =
+    (navigator.languages || []).find((l) => l.toLowerCase().startsWith(IDIOMA)) || (IDIOMA === "en" ? "en-US" : "es-ES");
+
+  let reconocimiento = null;
+  boton.addEventListener("click", () => {
+    if (reconocimiento) return reconocimiento.stop();
+    reconocimiento = new Reconocimiento();
+    reconocimiento.lang = idiomaVoz;
+    reconocimiento.continuous = true;
+    reconocimiento.interimResults = true;
+    // Lo dictado se agrega a lo que ya estaba escrito.
+    const previo = textarea.value.trim() ? textarea.value.replace(/s*$/, " ") : "";
+    reconocimiento.onresult = (ev) => {
+      const dicho = [...ev.results].map((r) => r[0].transcript).join("").trim();
+      textarea.value = previo + dicho;
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    reconocimiento.onerror = (ev) => {
+      if (ev.error === "no-speech" || ev.error === "aborted") return;
+      alert(
+        ev.error === "not-allowed" || ev.error === "service-not-allowed"
+          ? traducir("dictado.sin-permiso")
+          : traducir("dictado.error", { detalle: ev.error })
+      );
+    };
+    reconocimiento.onend = () => {
+      reconocimiento = null;
+      marcar(false);
+      textarea.focus();
+    };
+    reconocimiento.start();
+    marcar(true);
+  });
+
+  referencia.before(boton);
+  return { detener: () => reconocimiento?.stop() };
+}

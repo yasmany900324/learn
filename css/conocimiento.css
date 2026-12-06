@@ -287,3 +287,13 @@ html, body {
 .aviso-datos { position: fixed; z-index: 20; inset: 60px 20px auto; margin: 0; padding: 12px 20px; border-radius: 10px; background: #33281a; color: #f2b45c; text-align: center; }
 .editar-tema { color: var(--primario); font-size: 0.88rem; text-decoration: none; }
 .editar-tema:hover { text-decoration: underline; }
+
+/* Botón de dictado por voz */
+.chat-form .boton-dictado {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; padding: 0; border: 1px solid var(--borde); border-radius: 10px;
+  background: var(--superficie); color: var(--primario); cursor: pointer;
+}
+.chat-form .boton-dictado:hover { color: var(--texto); }
+.chat-form .boton-dictado.grabando { background: #e5484d; border-color: #e5484d; color: #fff; animation: dictado-latido 1.2s infinite; }
+@keyframes dictado-latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); } }
