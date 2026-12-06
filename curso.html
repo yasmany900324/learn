@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <header class="cabecera cabecera-curso">
+    <div class="contenedor">
+      <a href="index.html" class="volver">← Todos los cursos</a>
+      <h1 id="titulo">Curso</h1>
+      <p class="subtitulo" id="meta"></p>
+    </div>
+  </header>
+
+  <main class="contenedor" id="contenido">
+    <section class="panel">
+      <p id="descripcion"></p>
+      <div class="barra"><div class="barra-relleno" id="barra"></div></div>
+      <p class="progreso-texto" id="progreso-texto"></p>
+      <div class="acciones" id="acciones"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Secciones</h2>
+      <ul class="secciones" id="secciones"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Mis apuntes</h2>
+      <p class="ayuda">Se guardan automáticamente en este navegador.</p>
+      <textarea id="apuntes" rows="10" placeholder="Escribe aquí lo que vas aprendiendo..."></textarea>
+      <p class="ayuda" id="guardado"></p>
+    </section>
+  </main>
+
+  <main class="contenedor" id="no-encontrado" hidden>
+    <section class="panel">
+      <h2>No encontré ese curso</h2>
+      <p>Revisa el <code>id</code> en <code>js/cursos.js</code>.</p>
+    </section>
+  </main>
+
+  <script src="js/cursos.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/curso.js"></script>
+</body>
+</html>

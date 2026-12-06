@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis cursos de Udemy</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <h1>Mis cursos de Udemy</h1>
+      <p class="subtitulo">Lo que estoy aprendiendo, mis apuntes y mis ejercicios.</p>
+      <div class="resumen" id="resumen"></div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="filtros" aria-label="Filtros">
+      <input type="search" id="buscador" placeholder="Buscar curso..." aria-label="Buscar curso" />
+      <select id="filtro-categoria" aria-label="Categoría">
+        <option value="">Todas las categorías</option>
+      </select>
+      <div class="chips" id="filtro-estado" role="group" aria-label="Estado">
+        <button class="chip activo" data-estado="">Todos</button>
+        <button class="chip" data-estado="en-curso">En curso</button>
+        <button class="chip" data-estado="pendiente">Pendientes</button>
+        <button class="chip" data-estado="completado">Completados</button>
+      </div>
+    </section>
+
+    <section class="grilla" id="grilla" aria-live="polite"></section>
+    <p class="vacio" id="vacio" hidden>No hay cursos que coincidan con la búsqueda.</p>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">Hecho con HTML, CSS y JavaScript.</div>
+  </footer>
+
+  <script src="js/cursos.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>
