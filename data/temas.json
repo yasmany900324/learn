@@ -286,5 +286,25 @@
     "conexiones": [],
     "archivo": "conocimiento/robusto.md",
     "archivoEn": "conocimiento/en/robusto.md"
+  },
+  {
+    "id": "niveles-de-conformidad",
+    "titulo": "Niveles de conformidad",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "conformidad"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/niveles-de-conformidad.md",
+    "padre": "wcag",
+    "tituloEn": "Conformance levels",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "conformance"
+    ],
+    "archivoEn": "conocimiento/en/niveles-de-conformidad.md"
   }
 ]
