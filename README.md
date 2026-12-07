@@ -21,7 +21,7 @@ Si sospechas que alguien lo consiguió, revócalo en GitHub. Como todo queda en 
 
 ## Cómo agregar un curso a mano
 
-Los datos están en `data/cursos.json`. Copia uno de los cursos, pégalo al final y cambia sus datos (`id`, `titulo`, `secciones`, etc.). Para tus ejercicios, crea una carpeta en `cursos/` con un `index.html` y pon su ruta en el campo `carpeta`.
+Los datos están en `data/cursos.json`. Copia uno de los cursos, pégalo al final y cambia sus datos (`id`, `titulo`, `secciones`, etc.). Cada sección es un objeto con `id` (único dentro del curso y que no cambia), `titulo`, `subtitulo` y `progreso` (un número de 0 a 100, puede tener decimales); en inglés usa `tituloEn` y `subtituloEn`. El progreso del curso es el promedio de sus secciones. Para tus ejercicios, crea una carpeta en `cursos/` con un `index.html` y pon su ruta en el campo `carpeta`.
 
 ## What I Know: mapa de conocimiento
 
@@ -64,4 +64,4 @@ js/chat.js        Chat con Claude sobre el tema abierto
 
 Las conversaciones del chat se guardan por tema en el navegador, así que siguen ahí aunque cierres el panel o recargues la página. "Nueva conversación" borra la del tema abierto.
 
-El progreso (secciones marcadas) y los apuntes se guardan en el `localStorage` del navegador, así que son de cada navegador y no se suben a GitHub. Si quieres conservar apuntes en el repositorio, guárdalos como archivos dentro de la carpeta del curso.
+El progreso de cada sección se guarda en `data/cursos.json` (se cambia desde el editor). Los apuntes se guardan en el `localStorage` del navegador, así que son de cada navegador y no se suben a GitHub. Si quieres conservar apuntes en el repositorio, guárdalos como archivos dentro de la carpeta del curso.

@@ -35,29 +35,32 @@ function iniciar(curso) {
     acciones.append(a);
   }
 
-  // Secciones con casillas
+  // Secciones: cada tarjeta muestra título, subtítulo y su progreso
   const lista = document.getElementById("secciones");
-  let hechas = leerHechas(curso.id);
 
-  (curso.secciones || []).forEach((nombre, i) => {
-    const titulo = (IDIOMA === "en" && curso.seccionesEn?.[i]) || nombre;
-    const subtitulo = (IDIOMA === "en" && curso.subtitulosEn?.[i]) || curso.subtitulos?.[i];
+  (curso.secciones || []).forEach((seccion) => {
+    const progreso = limitarProgreso(seccion.progreso);
     const li = crear("li", "seccion-tarjeta");
-    const label = crear("label");
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = hechas.includes(i);
-    check.addEventListener("change", () => {
-      hechas = check.checked ? [...hechas, i] : hechas.filter((n) => n !== i);
-      guardarHechas(curso.id, hechas);
-      actualizarProgreso();
-    });
-    // Tarjeta: título y, si hay, subtítulo
-    const textos = crear("span", "seccion-textos");
-    textos.append(crear("strong", "seccion-titulo", titulo));
+    li.id = `seccion-${seccion.id}`;
+    if (progreso === 100) li.classList.add("seccion-completa");
+
+    const textos = crear("div", "seccion-textos");
+    textos.append(crear("strong", "seccion-titulo", traducido(seccion, "titulo")));
+    const subtitulo = traducido(seccion, "subtitulo");
     if (subtitulo) textos.append(crear("span", "seccion-subtitulo", subtitulo));
-    label.append(check, textos);
-    li.append(label);
+
+    const barra = crear("div", "barra");
+    barra.setAttribute("role", "progressbar");
+    barra.setAttribute("aria-valuemin", "0");
+    barra.setAttribute("aria-valuemax", "100");
+    barra.setAttribute("aria-valuenow", String(progreso));
+    barra.setAttribute("aria-label", traducido(seccion, "titulo"));
+    const relleno = crear("div", "barra-relleno");
+    relleno.style.width = `${progreso}%`;
+    barra.append(relleno);
+
+    const texto = crear("p", "progreso-texto", traducir("curso.progreso-seccion", { n: formatearProgreso(progreso) }));
+    li.append(textos, barra, texto);
     lista.append(li);
   });
 
@@ -88,5 +91,5 @@ function actualizarProgreso() {
   const estado = estadoDe(curso);
   document.getElementById("barra").style.width = `${p}%`;
   document.getElementById("progreso-texto").textContent =
-    traducir("curso.progreso", { n: p, estado: ETIQUETAS_ESTADO[estado] });
+    traducir("curso.progreso", { n: formatearProgreso(p), estado: ETIQUETAS_ESTADO[estado] });
 }

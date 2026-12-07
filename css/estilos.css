@@ -150,19 +150,20 @@ body {
 }
 .secciones li.ayuda { grid-column: 1 / -1; }
 .seccion-tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
   background: var(--fondo);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 .seccion-tarjeta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06); border-color: var(--primario); }
-.seccion-tarjeta:has(input:checked) { background: var(--verde-claro); border-color: var(--verde); }
-.seccion-tarjeta label { display: flex; gap: 12px; align-items: flex-start; padding: 16px; height: 100%; cursor: pointer; }
-.secciones input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: var(--primario); }
-.seccion-textos { display: flex; flex-direction: column; gap: 4px; }
+.seccion-tarjeta.seccion-completa { background: var(--verde-claro); border-color: var(--verde); }
+.seccion-tarjeta .barra { margin-top: auto; }
+.seccion-textos { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .seccion-titulo { font-size: 1rem; }
 .seccion-subtitulo { color: var(--suave); font-size: 0.88rem; }
-.secciones input:checked + .seccion-textos .seccion-titulo { text-decoration: line-through; color: var(--suave); }
 
 textarea {
   width: 100%;

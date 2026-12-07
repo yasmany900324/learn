@@ -255,15 +255,8 @@ function abrirCurso(id) {
   f.urlUdemy.value = c.urlUdemy || "";
   f.carpeta.value = c.carpeta || "";
   f.descripcion.value = c.descripcion || "";
-  const en = c.seccionesEn || [];
-  const subs = c.subtitulos || [];
-  const subsEn = c.subtitulosEn || [];
-  secciones = (c.secciones || []).map((es, i) => ({
-    es,
-    en: en[i] && en[i] !== es ? en[i] : "",
-    sub: subs[i] || "",
-    subEn: subsEn[i] && subsEn[i] !== subs[i] ? subsEn[i] : "",
-  }));
+  // Copia de las secciones: los cambios no se aplican hasta "Guardar en GitHub"
+  secciones = (c.secciones || []).map((s) => ({ ...s }));
   pintarSecciones();
   f.tituloEn.value = c.tituloEn || "";
   f.categoriaEn.value = c.categoriaEn || "";
@@ -288,16 +281,11 @@ $("form-curso").addEventListener("submit", async (ev) => {
     urlUdemy: f.urlUdemy.value.trim(),
     carpeta: f.carpeta.value.trim(),
     descripcion: f.descripcion.value.trim(),
-    secciones: secciones.map((s) => s.es),
+    secciones: secciones.map(limpiarSeccion),
     // Versión en inglés (los campos vacíos no se guardan)
     tituloEn: f.tituloEn.value.trim() || undefined,
     categoriaEn: f.categoriaEn.value.trim() || undefined,
     descripcionEn: f.descripcionEn.value.trim() || undefined,
-    // Si una sección no tiene nombre en inglés, se usa el español
-    seccionesEn: secciones.some((s) => s.en) ? secciones.map((s) => s.en || s.es) : undefined,
-    // Subtítulos de las secciones (opcionales)
-    subtitulos: secciones.some((s) => s.sub) ? secciones.map((s) => s.sub || "") : undefined,
-    subtitulosEn: secciones.some((s) => s.subEn) ? secciones.map((s) => s.subEn || s.sub || "") : undefined,
   };
   const nuevos = esNuevo ? [...cursos, curso] : cursos.map((c) => (c.id === id ? curso : c));
   await guardar(
@@ -319,8 +307,26 @@ $("eliminar-curso").addEventListener("click", async () => {
 });
 
 // ---------- Secciones del curso (tarjetas + modal) ----------
-let secciones = []; // [{ es, en, sub, subEn }]
+// Cada sección: { id, titulo, tituloEn?, subtitulo?, subtituloEn?, progreso } (ver js/comun.js)
+let secciones = [];
 let seccionEditando = -1; // índice de la sección en edición, -1 si es nueva
+
+// Id estable de una sección nueva, único dentro del curso. No cambia si después
+// se renombra la sección, así otras partes del sitio pueden apuntar a ella.
+function idSeccionNueva(titulo) {
+  const base = slug(titulo) || "seccion";
+  let id = base;
+  for (let n = 2; secciones.some((s) => s.id === id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+// Quita los campos opcionales vacíos antes de guardar.
+function limpiarSeccion(s) {
+  const limpia = { id: s.id, titulo: s.titulo };
+  for (const campo of ["tituloEn", "subtitulo", "subtituloEn"]) if (s[campo]) limpia[campo] = s[campo];
+  limpia.progreso = limitarProgreso(s.progreso);
+  return limpia;
+}
 
 function pintarSecciones() {
   $("sin-secciones").hidden = secciones.length > 0;
@@ -331,13 +337,18 @@ function pintarSecciones() {
       const numero = Object.assign(document.createElement("span"), { className: "numero-seccion", textContent: i + 1 });
       const textos = document.createElement("div");
       textos.className = "textos-seccion";
-      textos.append(Object.assign(document.createElement("strong"), { textContent: s.es }));
-      if (s.sub) textos.append(Object.assign(document.createElement("small"), { textContent: s.sub }));
-      if (s.en) textos.append(Object.assign(document.createElement("small"), { textContent: s.en, lang: "en" }));
+      textos.append(Object.assign(document.createElement("strong"), { textContent: s.titulo }));
+      if (s.subtitulo) textos.append(Object.assign(document.createElement("small"), { textContent: s.subtitulo }));
+      if (s.tituloEn) textos.append(Object.assign(document.createElement("small"), { textContent: s.tituloEn, lang: "en" }));
+      const progreso = Object.assign(document.createElement("span"), {
+        className: "progreso-seccion",
+        textContent: `${formatearProgreso(s.progreso)} %`,
+        title: traducir("editor.campo-progreso-seccion"),
+      });
       const editar = botonSeccion("✎", "editor.editar-seccion", () => abrirModalSeccion(i));
       const eliminar = botonSeccion("✕", "editor.eliminar-seccion", () => eliminarSeccion(i));
       eliminar.classList.add("peligro");
-      li.append(numero, textos, editar, eliminar);
+      li.append(numero, textos, progreso, editar, eliminar);
       return li;
     })
   );
@@ -353,18 +364,21 @@ function botonSeccion(icono, clave, accion) {
 function abrirModalSeccion(i) {
   seccionEditando = i;
   const f = $("form-seccion");
-  const s = secciones[i] || { es: "", en: "", sub: "", subEn: "" };
+  const s = secciones[i] || { titulo: "", progreso: 0 };
   $("modal-seccion-titulo").textContent = traducir(i >= 0 ? "editor.editar-seccion" : "editor.nueva-seccion");
-  f.titulo.value = s.es;
-  f.tituloEn.value = s.en;
-  f.subtitulo.value = s.sub || "";
-  f.subtituloEn.value = s.subEn || "";
+  f.titulo.value = s.titulo || "";
+  f.tituloEn.value = s.tituloEn || "";
+  f.subtitulo.value = s.subtitulo || "";
+  f.subtituloEn.value = s.subtituloEn || "";
+  f.progreso.value = formatearProgreso(s.progreso);
+  f.progreso.setCustomValidity("");
+  mostrarIdiomaSeccion("es");
   mostrarModal($("modal-seccion"));
   f.titulo.focus();
 }
 
 async function eliminarSeccion(i) {
-  if (!(await confirmar(traducir("editor.confirmar-eliminar-seccion", { titulo: secciones[i].es }), { aceptar: "editor.eliminar", peligro: true }))) return;
+  if (!(await confirmar(traducir("editor.confirmar-eliminar-seccion", { titulo: secciones[i].titulo }), { aceptar: "editor.eliminar", peligro: true }))) return;
   secciones.splice(i, 1);
   sinGuardar = true;
   pintarSecciones();
@@ -373,16 +387,62 @@ async function eliminarSeccion(i) {
 $("agregar-seccion").addEventListener("click", () => abrirModalSeccion(-1));
 const cerrarModal = () => $("modal-seccion").close();
 $("cancelar-seccion").addEventListener("click", cerrarModal);
+$("form-seccion").progreso.addEventListener("input", (ev) => ev.target.setCustomValidity(""));
+
+// Pestañas de idioma en la ventana de la sección
+const PESTANAS_SECCION = ["es", "en"].map((idioma) => ({ tab: $(`tab-seccion-${idioma}`), panel: $(`panel-seccion-${idioma}`) }));
+
+function mostrarIdiomaSeccion(idioma, enfocar = false) {
+  for (const { tab, panel } of PESTANAS_SECCION) {
+    const activa = tab.id === `tab-seccion-${idioma}`;
+    tab.setAttribute("aria-selected", String(activa));
+    tab.tabIndex = activa ? 0 : -1;
+    panel.hidden = !activa;
+    if (activa && enfocar) tab.focus();
+  }
+}
+
+PESTANAS_SECCION.forEach(({ tab }, i) => {
+  tab.addEventListener("click", () => mostrarIdiomaSeccion(tab.lang));
+  // Flechas izquierda/derecha para cambiar de pestaña con el teclado
+  tab.addEventListener("keydown", (ev) => {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault();
+    const otra = PESTANAS_SECCION[(i + (ev.key === "ArrowRight" ? 1 : -1) + PESTANAS_SECCION.length) % PESTANAS_SECCION.length];
+    mostrarIdiomaSeccion(otra.tab.lang, true);
+  });
+});
+
+// Si falta un campo obligatorio en la pestaña oculta (ej. el nombre en español), la muestra.
+$("form-seccion").addEventListener(
+  "invalid",
+  (ev) => {
+    const panel = ev.target.closest(".panel-idioma");
+    if (panel?.hidden) mostrarIdiomaSeccion(panel.id.replace("panel-seccion-", ""));
+  },
+  true
+);
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = ev.target;
+  const progreso = leerProgreso(f.progreso.value);
+  if (progreso === null) {
+    f.progreso.setCustomValidity(traducir("editor.progreso-invalido"));
+    f.progreso.reportValidity();
+    return;
+  }
+  const titulo = f.titulo.value.trim();
+  if (!titulo) return;
+  const anterior = secciones[seccionEditando];
   const s = {
-    es: f.titulo.value.trim(),
-    en: f.tituloEn.value.trim(),
-    sub: f.subtitulo.value.trim(),
-    subEn: f.subtituloEn.value.trim(),
+    ...anterior, // conserva el id y cualquier campo que agreguemos más adelante
+    id: anterior?.id || idSeccionNueva(titulo),
+    titulo,
+    tituloEn: f.tituloEn.value.trim(),
+    subtitulo: f.subtitulo.value.trim(),
+    subtituloEn: f.subtituloEn.value.trim(),
+    progreso,
   };
-  if (!s.es) return;
   if (seccionEditando >= 0) secciones[seccionEditando] = s;
   else secciones.push(s);
   sinGuardar = true;

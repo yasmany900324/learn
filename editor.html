@@ -165,10 +165,25 @@
     <dialog class="modal" id="modal-seccion" aria-labelledby="modal-seccion-titulo">
       <form class="modal-form" id="form-seccion">
         <h2 id="modal-seccion-titulo" data-i18n="editor.nueva-seccion">Nueva sección</h2>
-        <label><span data-i18n="editor.campo-seccion">Nombre de la sección</span> <input name="titulo" required /></label>
-        <label><span data-i18n="editor.campo-subtitulo-seccion">Subtítulo (opcional)</span> <input name="subtitulo" /></label>
-        <label><span data-i18n="editor.campo-seccion-en">Nombre en inglés (opcional)</span> <input name="tituloEn" lang="en" /></label>
-        <label><span data-i18n="editor.campo-subtitulo-seccion-en">Subtítulo en inglés (opcional)</span> <input name="subtituloEn" lang="en" /></label>
+        <!-- Textos de la sección: una pestaña por idioma -->
+        <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
+          <button type="button" class="pestana-idioma" role="tab" id="tab-seccion-es" aria-controls="panel-seccion-es" aria-selected="true" lang="es">Español</button>
+          <button type="button" class="pestana-idioma" role="tab" id="tab-seccion-en" aria-controls="panel-seccion-en" aria-selected="false" tabindex="-1" lang="en">English</button>
+        </div>
+        <div class="panel-idioma" role="tabpanel" id="panel-seccion-es" aria-labelledby="tab-seccion-es">
+          <label><span data-i18n="editor.campo-seccion">Nombre de la sección</span> <input name="titulo" required /></label>
+          <label><span data-i18n="editor.campo-subtitulo-seccion">Subtítulo (opcional)</span> <input name="subtitulo" /></label>
+        </div>
+        <div class="panel-idioma" role="tabpanel" id="panel-seccion-en" aria-labelledby="tab-seccion-en" hidden>
+          <label><span data-i18n="editor.campo-seccion-en">Nombre (opcional)</span> <input name="tituloEn" lang="en" /></label>
+          <label><span data-i18n="editor.campo-subtitulo-seccion-en">Subtítulo (opcional)</span> <input name="subtituloEn" lang="en" /></label>
+          <small class="ayuda" data-i18n="editor.seccion-en-ayuda">Si dejas un campo vacío, se muestra el texto en español.</small>
+        </div>
+        <label>
+          <span data-i18n="editor.campo-progreso-seccion">Progreso (%)</span>
+          <input name="progreso" inputmode="decimal" autocomplete="off" aria-describedby="ayuda-progreso" />
+          <small id="ayuda-progreso" data-i18n="editor.progreso-ayuda">Un número de 0 a 100. Puede llevar decimales con coma, por ejemplo 45,5.</small>
+        </label>
         <div class="modal-acciones">
           <button type="button" class="boton boton-secundario" id="cancelar-seccion" data-i18n="editor.cancelar">Cancelar</button>
           <button type="submit" class="boton" data-i18n="editor.aceptar">Aceptar</button>
@@ -179,6 +194,7 @@
   </main>
 
   <script src="js/idioma.js"></script>
+  <script src="js/comun.js"></script>
   <script src="js/markdown.js"></script>
   <script src="js/github.js"></script>
   <script src="js/editor.js"></script>

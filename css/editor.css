@@ -119,6 +119,7 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 }
 .textos-seccion { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .textos-seccion strong { font-weight: 600; overflow-wrap: anywhere; }
+.progreso-seccion { flex: none; font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--suave); }
 .boton-icono {
   flex: none;
   width: 34px;
@@ -152,6 +153,26 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 .modal-form { display: flex; flex-direction: column; gap: 14px; }
 .modal-form h2 { margin: 0; }
 .modal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+/* Pestañas de idioma en la ventana de la sección */
+.pestanas-idioma { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: -6px; }
+.pestana-idioma {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--suave);
+  padding: 8px 16px;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.pestana-idioma:hover { color: var(--primario); }
+.pestana-idioma[aria-selected="true"] { border-color: var(--borde); background: var(--superficie); color: var(--primario); }
+.pestana-idioma:focus-visible { outline: 2px solid var(--primario); outline-offset: -2px; }
+.panel-idioma { display: flex; flex-direction: column; gap: 14px; }
+.panel-idioma[hidden] { display: none; }
+.panel-idioma .ayuda { margin: 0; color: var(--suave); }
 .modal-acciones { display: flex; justify-content: flex-end; gap: 10px; }
 .confirmar-texto { margin: 0; white-space: pre-line; color: var(--suave); }
 button.boton.boton-borrar { background: #d64545; color: #fff; }

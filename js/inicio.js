@@ -55,7 +55,7 @@ function tarjeta(curso) {
     crear("p", "instructor", curso.instructor || ""),
     crear("p", "descripcion", traducido(curso, "descripcion") || ""),
     barra,
-    crear("p", "progreso-texto", traducir("inicio.progreso", { n: progreso }))
+    crear("p", "progreso-texto", traducir("inicio.progreso", { n: formatearProgreso(progreso) }))
   );
   return a;
 }
