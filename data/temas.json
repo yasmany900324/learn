@@ -578,5 +578,391 @@
       "components"
     ],
     "archivoEn": "conocimiento/en/nombre-funcion-valor.md"
+  },
+  {
+    "id": "contraste",
+    "titulo": "Contraste",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "contraste",
+      "color"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/contraste.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Contrast",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "contrast",
+      "color"
+    ],
+    "archivoEn": "conocimiento/en/contraste.md"
+  },
+  {
+    "id": "texto-adaptable",
+    "titulo": "Texto adaptable",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "zoom",
+      "reflow",
+      "responsive"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/texto-adaptable.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Adaptable text",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "zoom",
+      "reflow",
+      "responsive"
+    ],
+    "archivoEn": "conocimiento/en/texto-adaptable.md"
+  },
+  {
+    "id": "multimedia",
+    "titulo": "Multimedia",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "subtítulos",
+      "audiodescripción",
+      "vídeo"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/multimedia.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Multimedia",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "captions",
+      "audio description",
+      "video"
+    ],
+    "archivoEn": "conocimiento/en/multimedia.md"
+  },
+  {
+    "id": "foco-visible-y-no-oculto",
+    "titulo": "Foco visible y no oculto",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "foco",
+      "teclado"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/foco-visible-y-no-oculto.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Visible and unobscured focus",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "focus",
+      "keyboard"
+    ],
+    "archivoEn": "conocimiento/en/foco-visible-y-no-oculto.md"
+  },
+  {
+    "id": "navegacion-y-orientacion",
+    "titulo": "Navegación y orientación",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "navegación",
+      "encabezados",
+      "etiquetas"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/navegacion-y-orientacion.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Navigation and orientation",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "navigation",
+      "headings",
+      "labels"
+    ],
+    "archivoEn": "conocimiento/en/navegacion-y-orientacion.md"
+  },
+  {
+    "id": "interaccion-tactil",
+    "titulo": "Interacción táctil",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "táctil",
+      "arrastre",
+      "tamaño del objetivo"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/interaccion-tactil.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Touch interaction",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "touch",
+      "dragging",
+      "target size"
+    ],
+    "archivoEn": "conocimiento/en/interaccion-tactil.md"
+  },
+  {
+    "id": "consistencia",
+    "titulo": "Consistencia",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "consistencia",
+      "idioma",
+      "navegación"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/consistencia.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Consistency",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "consistency",
+      "language",
+      "navigation"
+    ],
+    "archivoEn": "conocimiento/en/consistencia.md"
+  },
+  {
+    "id": "errores-y-autenticacion",
+    "titulo": "Errores y autenticación",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "errores",
+      "formularios",
+      "autenticación"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/errores-y-autenticacion.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Errors and authentication",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "errors",
+      "forms",
+      "authentication"
+    ],
+    "archivoEn": "conocimiento/en/errores-y-autenticacion.md"
+  },
+  {
+    "id": "mensajes-de-estado",
+    "titulo": "Mensajes de estado",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AA",
+      "aria-live",
+      "lectores de pantalla",
+      "notificaciones"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/mensajes-de-estado.md",
+    "padre": "nivel-aa",
+    "tituloEn": "Status messages",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AA",
+      "aria-live",
+      "screen readers",
+      "notifications"
+    ],
+    "archivoEn": "conocimiento/en/mensajes-de-estado.md"
+  },
+  {
+    "id": "multimedia-avanzada",
+    "titulo": "Multimedia avanzada",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "lengua de señas",
+      "audiodescripción",
+      "vídeo"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/multimedia-avanzada.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Advanced multimedia",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "sign language",
+      "audio description",
+      "video"
+    ],
+    "archivoEn": "conocimiento/en/multimedia-avanzada.md"
+  },
+  {
+    "id": "contraste-mejorado-y-presentacion-visual",
+    "titulo": "Contraste mejorado y presentación visual",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "contraste",
+      "legibilidad",
+      "audio"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/contraste-mejorado-y-presentacion-visual.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Enhanced contrast and visual presentation",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "contrast",
+      "readability",
+      "audio"
+    ],
+    "archivoEn": "conocimiento/en/contraste-mejorado-y-presentacion-visual.md"
+  },
+  {
+    "id": "teclado-y-tiempo-sin-excepciones",
+    "titulo": "Teclado y tiempo sin excepciones",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "teclado",
+      "tiempo",
+      "interrupciones"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/teclado-y-tiempo-sin-excepciones.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Keyboard and timing without exceptions",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "keyboard",
+      "timing",
+      "interruptions"
+    ],
+    "archivoEn": "conocimiento/en/teclado-y-tiempo-sin-excepciones.md"
+  },
+  {
+    "id": "animaciones",
+    "titulo": "Animaciones",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "animaciones",
+      "destellos",
+      "movimiento reducido"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/animaciones.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Animations",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "animations",
+      "flashes",
+      "reduced motion"
+    ],
+    "archivoEn": "conocimiento/en/animaciones.md"
+  },
+  {
+    "id": "navegacion-y-foco-avanzados",
+    "titulo": "Navegación y foco avanzados",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "navegación",
+      "foco",
+      "enlaces"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/navegacion-y-foco-avanzados.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Advanced navigation and focus",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "navigation",
+      "focus",
+      "links"
+    ],
+    "archivoEn": "conocimiento/en/navegacion-y-foco-avanzados.md"
+  },
+  {
+    "id": "puntero-mejorado",
+    "titulo": "Puntero mejorado",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "táctil",
+      "tamaño del objetivo",
+      "entrada"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/puntero-mejorado.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Enhanced pointer",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "touch",
+      "target size",
+      "input"
+    ],
+    "archivoEn": "conocimiento/en/puntero-mejorado.md"
   }
 ]
