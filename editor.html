@@ -59,14 +59,28 @@
         <!-- Formulario de curso -->
         <form class="panel formulario" id="form-curso" hidden>
           <h2 id="titulo-curso" data-i18n="editor.curso">Curso</h2>
-          <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
+          <!-- Textos del curso: una pestaña por idioma -->
+          <div class="bloque-idiomas">
+            <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
+              <button type="button" class="pestana-idioma" role="tab" id="tab-curso-es" aria-controls="panel-curso-es" aria-selected="true" lang="es">Español</button>
+              <button type="button" class="pestana-idioma" role="tab" id="tab-curso-en" aria-controls="panel-curso-en" aria-selected="false" tabindex="-1" lang="en">English</button>
+            </div>
+            <div class="panel-idioma" role="tabpanel" id="panel-curso-es" aria-labelledby="tab-curso-es">
+              <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
+              <label><span data-i18n="editor.campo-categoria">Categoría</span> <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
+              <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
+            </div>
+            <div class="panel-idioma" role="tabpanel" id="panel-curso-en" aria-labelledby="tab-curso-en" hidden>
+              <label><span data-i18n="editor.campo-titulo-en-tab">Título (opcional)</span> <input name="tituloEn" lang="en" /></label>
+              <label><span data-i18n="editor.campo-categoria-en-tab">Categoría (opcional)</span> <input name="categoriaEn" lang="en" /></label>
+              <label><span data-i18n="editor.campo-descripcion-en-tab">Descripción (opcional)</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
+              <small class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</small>
+            </div>
+          </div>
           <label><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
             <small data-i18n="editor.campo-id-ayuda-curso">Se usa en la URL. No se puede cambiar después de crearlo.</small></label>
           <div class="dos">
             <label><span data-i18n="editor.campo-instructor">Instructor</span> <input name="instructor" /></label>
-            <label><span data-i18n="editor.campo-categoria">Categoría</span> <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
-          </div>
-          <div class="dos">
             <label><span data-i18n="editor.campo-estado">Estado</span>
               <select name="estado">
                 <option value="pendiente" data-i18n="estado.pendiente">Pendiente</option>
@@ -74,10 +88,11 @@
                 <option value="completado" data-i18n="estado.completado">Completado</option>
               </select>
             </label>
-            <label><span data-i18n="editor.campo-udemy">Enlace a Udemy</span> <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
           </div>
-          <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" data-i18n-placeholder="editor.campo-carpeta-placeholder" /></label>
-          <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
+          <div class="dos">
+            <label><span data-i18n="editor.campo-udemy">Enlace a Udemy</span> <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
+            <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" data-i18n-placeholder="editor.campo-carpeta-placeholder" /></label>
+          </div>
           <div class="secciones-editor">
             <div class="apuntes-cabecera">
               <span data-i18n="editor.campo-secciones">Secciones</span>
@@ -87,15 +102,6 @@
             <p class="ayuda" id="sin-secciones" data-i18n="editor.sin-secciones">Todavía no hay secciones.</p>
             <small data-i18n="editor.secciones-ayuda">Los cambios en las secciones se guardan al pulsar «Guardar en GitHub».</small>
           </div>
-          <fieldset class="version-en">
-            <legend data-i18n="editor.version-en">Versión en inglés (opcional)</legend>
-            <p class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</p>
-            <div class="dos">
-              <label><span data-i18n="editor.campo-titulo-en">Título en inglés</span> <input name="tituloEn" lang="en" /></label>
-              <label><span data-i18n="editor.campo-categoria-en">Categoría en inglés</span> <input name="categoriaEn" lang="en" /></label>
-            </div>
-            <label><span data-i18n="editor.campo-descripcion-en">Descripción en inglés</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
-          </fieldset>
           <div class="acciones-form">
             <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
             <button type="button" class="boton-peligro" id="eliminar-curso" data-i18n="editor.eliminar-curso">Eliminar curso</button>

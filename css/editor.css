@@ -153,7 +153,12 @@ legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
 .modal-form { display: flex; flex-direction: column; gap: 14px; }
 .modal-form h2 { margin: 0; }
 .modal-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
-/* Pestañas de idioma en la ventana de la sección */
+/* Pestañas de idioma (ventana de la sección y formulario del curso) */
+/* En el formulario del curso, los campos de cada idioma van en un recuadro unido a su pestaña */
+.bloque-idiomas { display: flex; flex-direction: column; }
+.bloque-idiomas .pestanas-idioma { border-bottom: 0; margin-bottom: -1px; position: relative; }
+.bloque-idiomas .pestana-idioma[aria-selected="true"] { background: var(--primario-claro); border-color: var(--borde); }
+.bloque-idiomas .panel-idioma { border: 1px solid var(--borde); border-radius: 0 10px 10px 10px; padding: 14px; background: var(--primario-claro); }
 .pestanas-idioma { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: -6px; }
 .pestana-idioma {
   border: 1px solid transparent;

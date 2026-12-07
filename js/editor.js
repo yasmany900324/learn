@@ -23,6 +23,46 @@ const slug = (t) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
+// Pestañas Español / English de un formulario. En el HTML, cada pestaña tiene
+// id "tab-<prefijo>-<idioma>" y su panel "panel-<prefijo>-<idioma>".
+// Devuelve la función para mostrar un idioma: mostrar("es") o mostrar("en", true) para enfocarla.
+function pestanasIdioma(formulario, prefijo, idiomas = ["es", "en"]) {
+  const pestanas = idiomas.map((idioma) => ({ idioma, tab: $(`tab-${prefijo}-${idioma}`), panel: $(`panel-${prefijo}-${idioma}`) }));
+
+  function mostrar(idioma, enfocar = false) {
+    for (const p of pestanas) {
+      const activa = p.idioma === idioma;
+      p.tab.setAttribute("aria-selected", String(activa));
+      p.tab.tabIndex = activa ? 0 : -1;
+      p.panel.hidden = !activa;
+      if (activa && enfocar) p.tab.focus();
+    }
+  }
+
+  pestanas.forEach((p, i) => {
+    p.tab.addEventListener("click", () => mostrar(p.idioma));
+    // Flechas izquierda/derecha para cambiar de pestaña con el teclado
+    p.tab.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      const otra = pestanas[(i + (ev.key === "ArrowRight" ? 1 : -1) + pestanas.length) % pestanas.length];
+      mostrar(otra.idioma, true);
+    });
+  });
+
+  // Si falta un campo obligatorio en una pestaña oculta (ej. el título en español), la muestra.
+  formulario.addEventListener(
+    "invalid",
+    (ev) => {
+      const p = pestanas.find((x) => x.panel.contains(ev.target));
+      if (p?.panel.hidden) mostrar(p.idioma);
+    },
+    true
+  );
+
+  return mostrar;
+}
+
 function estado(texto, tipo = "info", enlace) {
   const caja = $("estado");
   caja.hidden = false;
@@ -240,6 +280,8 @@ for (const form of [$("form-curso"), $("form-tema")]) {
 }
 
 // ---------- Cursos ----------
+const mostrarIdiomaCurso = pestanasIdioma($("form-curso"), "curso");
+
 function abrirCurso(id) {
   const f = $("form-curso");
   const c = cursos.find((x) => x.id === id) || { estado: "pendiente", secciones: [] };
@@ -262,6 +304,7 @@ function abrirCurso(id) {
   f.categoriaEn.value = c.categoriaEn || "";
   f.descripcionEn.value = c.descripcionEn || "";
   $("eliminar-curso").hidden = !id;
+  mostrarIdiomaCurso("es");
   f.titulo.focus();
 }
 
@@ -310,6 +353,7 @@ $("eliminar-curso").addEventListener("click", async () => {
 // Cada sección: { id, titulo, tituloEn?, subtitulo?, subtituloEn?, progreso } (ver js/comun.js)
 let secciones = [];
 let seccionEditando = -1; // índice de la sección en edición, -1 si es nueva
+const mostrarIdiomaSeccion = pestanasIdioma($("form-seccion"), "seccion");
 
 // Id estable de una sección nueva, único dentro del curso. No cambia si después
 // se renombra la sección, así otras partes del sitio pueden apuntar a ella.
@@ -389,39 +433,6 @@ const cerrarModal = () => $("modal-seccion").close();
 $("cancelar-seccion").addEventListener("click", cerrarModal);
 $("form-seccion").progreso.addEventListener("input", (ev) => ev.target.setCustomValidity(""));
 
-// Pestañas de idioma en la ventana de la sección
-const PESTANAS_SECCION = ["es", "en"].map((idioma) => ({ tab: $(`tab-seccion-${idioma}`), panel: $(`panel-seccion-${idioma}`) }));
-
-function mostrarIdiomaSeccion(idioma, enfocar = false) {
-  for (const { tab, panel } of PESTANAS_SECCION) {
-    const activa = tab.id === `tab-seccion-${idioma}`;
-    tab.setAttribute("aria-selected", String(activa));
-    tab.tabIndex = activa ? 0 : -1;
-    panel.hidden = !activa;
-    if (activa && enfocar) tab.focus();
-  }
-}
-
-PESTANAS_SECCION.forEach(({ tab }, i) => {
-  tab.addEventListener("click", () => mostrarIdiomaSeccion(tab.lang));
-  // Flechas izquierda/derecha para cambiar de pestaña con el teclado
-  tab.addEventListener("keydown", (ev) => {
-    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
-    ev.preventDefault();
-    const otra = PESTANAS_SECCION[(i + (ev.key === "ArrowRight" ? 1 : -1) + PESTANAS_SECCION.length) % PESTANAS_SECCION.length];
-    mostrarIdiomaSeccion(otra.tab.lang, true);
-  });
-});
-
-// Si falta un campo obligatorio en la pestaña oculta (ej. el nombre en español), la muestra.
-$("form-seccion").addEventListener(
-  "invalid",
-  (ev) => {
-    const panel = ev.target.closest(".panel-idioma");
-    if (panel?.hidden) mostrarIdiomaSeccion(panel.id.replace("panel-seccion-", ""));
-  },
-  true
-);
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = ev.target;
