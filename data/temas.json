@@ -328,5 +328,27 @@
       "level A"
     ],
     "archivoEn": "conocimiento/en/nivel-a.md"
+  },
+  {
+    "id": "nivel-aa",
+    "titulo": "Nivel AA",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "conformidad",
+      "nivel AA"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/nivel-aa.md",
+    "padre": "niveles-de-conformidad",
+    "tituloEn": "Level AA",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "conformance",
+      "level AA"
+    ],
+    "archivoEn": "conocimiento/en/nivel-aa.md"
   }
 ]
