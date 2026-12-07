@@ -376,5 +376,207 @@
       "level AAA"
     ],
     "archivoEn": "conocimiento/en/nivel-aaa.md"
+  },
+  {
+    "id": "alternativas-al-contenido",
+    "titulo": "Alternativas al contenido",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "texto alternativo",
+      "multimedia"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/alternativas-al-contenido.md",
+    "padre": "nivel-a",
+    "tituloEn": "Content alternatives",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "alt text",
+      "multimedia"
+    ],
+    "archivoEn": "conocimiento/en/alternativas-al-contenido.md"
+  },
+  {
+    "id": "estructura-y-significado",
+    "titulo": "Estructura y significado",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "html semántico",
+      "color"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/estructura-y-significado.md",
+    "padre": "nivel-a",
+    "tituloEn": "Structure and meaning",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "semantic html",
+      "color"
+    ],
+    "archivoEn": "conocimiento/en/estructura-y-significado.md"
+  },
+  {
+    "id": "teclado",
+    "titulo": "Teclado",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "teclado",
+      "atajos"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/teclado.md",
+    "padre": "nivel-a",
+    "tituloEn": "Keyboard",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "keyboard",
+      "shortcuts"
+    ],
+    "archivoEn": "conocimiento/en/teclado.md"
+  },
+  {
+    "id": "tiempo-movimiento-y-destellos",
+    "titulo": "Tiempo, movimiento y destellos",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "tiempo",
+      "animaciones",
+      "destellos"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/tiempo-movimiento-y-destellos.md",
+    "padre": "nivel-a",
+    "tituloEn": "Timing, motion and flashes",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "timing",
+      "animations",
+      "flashes"
+    ],
+    "archivoEn": "conocimiento/en/tiempo-movimiento-y-destellos.md"
+  },
+  {
+    "id": "navegacion-basica",
+    "titulo": "Navegación básica",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "navegación",
+      "foco",
+      "enlaces"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/navegacion-basica.md",
+    "padre": "nivel-a",
+    "tituloEn": "Basic navigation",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "navigation",
+      "focus",
+      "links"
+    ],
+    "archivoEn": "conocimiento/en/navegacion-basica.md"
+  },
+  {
+    "id": "puntero",
+    "titulo": "Puntero",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "puntero",
+      "gestos",
+      "táctil"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/puntero.md",
+    "padre": "nivel-a",
+    "tituloEn": "Pointer",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "pointer",
+      "gestures",
+      "touch"
+    ],
+    "archivoEn": "conocimiento/en/puntero.md"
+  },
+  {
+    "id": "formularios-y-comportamiento-predecible",
+    "titulo": "Formularios y comportamiento predecible",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "formularios",
+      "errores",
+      "idioma"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/formularios-y-comportamiento-predecible.md",
+    "padre": "nivel-a",
+    "tituloEn": "Forms and predictable behavior",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "forms",
+      "errors",
+      "language"
+    ],
+    "archivoEn": "conocimiento/en/formularios-y-comportamiento-predecible.md"
+  },
+  {
+    "id": "nombre-funcion-valor",
+    "titulo": "Nombre, función, valor",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel A",
+      "aria",
+      "lectores de pantalla",
+      "componentes"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/nombre-funcion-valor.md",
+    "padre": "nivel-a",
+    "tituloEn": "Name, role, value",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level A",
+      "aria",
+      "screen readers",
+      "components"
+    ],
+    "archivoEn": "conocimiento/en/nombre-funcion-valor.md"
   }
 ]
