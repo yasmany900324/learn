@@ -212,6 +212,13 @@ const TEXTOS = {
 
     // Agente (chat que edita el sitio)
     "agente.abrir": "Pedirle cambios a Claude",
+    "seleccion.barra": "Acciones con el texto seleccionado",
+    "seleccion.copiar": "Copiar",
+    "seleccion.copiado": "Copiado",
+    "seleccion.leer": "Leer en voz alta",
+    "seleccion.detener": "Detener la lectura",
+    "seleccion.preguntar": "Preguntarle a Claude sobre esto",
+    "seleccion.prefijo": "Sobre este texto del sitio:",
     "agente.titulo": "Claude · editar el sitio",
     "agente.nueva": "Nueva conversación",
     "agente.cerrar": "Cerrar",
@@ -471,6 +478,13 @@ const TEXTOS = {
 
     // Agent (chat that edits the site)
     "agente.abrir": "Ask Claude for changes",
+    "seleccion.barra": "Actions for the selected text",
+    "seleccion.copiar": "Copy",
+    "seleccion.copiado": "Copied",
+    "seleccion.leer": "Read aloud",
+    "seleccion.detener": "Stop reading",
+    "seleccion.preguntar": "Ask Claude about this",
+    "seleccion.prefijo": "About this text from the site:",
     "agente.titulo": "Claude · edit the site",
     "agente.nueva": "New conversation",
     "agente.cerrar": "Close",

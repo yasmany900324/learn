@@ -189,6 +189,122 @@
   $(".agente-cerrar").addEventListener("click", cerrar);
   if (sessionStorage.getItem(CLAVE_ABIERTO)) abrir();
 
+  // ---------- Acciones con el texto seleccionado ----------
+  // Al seleccionar texto en la página aparecen tres íconos junto al botón de Claude:
+  // copiar, leer en voz alta y preguntarle a Claude sobre ese texto.
+  const ICONOS = {
+    copiar:
+      '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    copiado: '<path d="M5 12l5 5 9-10"/>',
+    leer:
+      '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    detener: '<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
+    preguntar:
+      '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 15h.01"/>',
+  };
+  const icono = (nombre) =>
+    `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ` +
+    `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre]}</svg>`;
+
+  const barra = document.createElement("div");
+  barra.className = "agente-seleccion";
+  barra.setAttribute("role", "toolbar");
+  barra.setAttribute("aria-label", traducir("seleccion.barra"));
+  barra.hidden = true;
+  const accion = (nombre, clave) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `agente-seleccion-${nombre}`;
+    b.innerHTML = icono(nombre);
+    b.title = traducir(clave);
+    b.setAttribute("aria-label", b.title);
+    // Que el clic no borre la selección antes de usarla.
+    b.addEventListener("pointerdown", (ev) => ev.preventDefault());
+    barra.append(b);
+    return b;
+  };
+  const btnCopiar = accion("copiar", "seleccion.copiar");
+  const hayVoz = "speechSynthesis" in window;
+  const btnLeer = hayVoz ? accion("leer", "seleccion.leer") : null;
+  const btnPreguntar = accion("preguntar", "seleccion.preguntar");
+  raiz.append(barra);
+
+  let textoElegido = "";
+  let leyendo = false;
+
+  // La barra va a la izquierda del botón de Claude.
+  const ubicarBarra = () => raiz.style.setProperty("--agente-ancho-boton", `${boton.offsetWidth}px`);
+
+  function textoSeleccionado() {
+    const activo = document.activeElement;
+    // En campos de texto la selección es para editar: no se muestra la barra.
+    if (activo && (activo.tagName === "TEXTAREA" || (activo.tagName === "INPUT" && activo.type !== "button"))) return "";
+    return String(getSelection() || "").trim();
+  }
+
+  let espera;
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      const texto = textoSeleccionado();
+      if (texto) textoElegido = texto;
+      barra.hidden = !texto && !leyendo;
+      if (!barra.hidden) ubicarBarra();
+    }, 150);
+  });
+
+  btnCopiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(textoElegido);
+    } catch {
+      document.execCommand("copy"); // navegadores sin permiso para el portapapeles
+    }
+    btnCopiar.innerHTML = icono("copiado");
+    btnCopiar.title = traducir("seleccion.copiado");
+    btnCopiar.classList.add("hecho");
+    setTimeout(() => {
+      btnCopiar.innerHTML = icono("copiar");
+      btnCopiar.title = traducir("seleccion.copiar");
+      btnCopiar.classList.remove("hecho");
+    }, 1500);
+  });
+
+  function marcarLectura(activa) {
+    leyendo = activa;
+    btnLeer.innerHTML = icono(activa ? "detener" : "leer");
+    btnLeer.title = traducir(activa ? "seleccion.detener" : "seleccion.leer");
+    btnLeer.setAttribute("aria-label", btnLeer.title);
+    btnLeer.classList.toggle("activo", activa);
+    if (!activa && !textoSeleccionado()) barra.hidden = true;
+  }
+  btnLeer?.addEventListener("click", () => {
+    if (leyendo) {
+      speechSynthesis.cancel();
+      return marcarLectura(false);
+    }
+    const voz = new SpeechSynthesisUtterance(textoElegido);
+    voz.lang = IDIOMA === "en" ? "en-US" : "es-ES";
+    voz.onend = voz.onerror = () => marcarLectura(false);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voz);
+    marcarLectura(true);
+  });
+  addEventListener("pagehide", () => hayVoz && speechSynthesis.cancel());
+
+  btnPreguntar.addEventListener("click", async () => {
+    const texto = textoElegido.length > 4000 ? textoElegido.slice(0, 4000) + "…" : textoElegido;
+    const cita = texto.split("\n").map((l) => `> ${l}`).join("\n");
+    getSelection()?.removeAllRanges();
+    barra.hidden = !leyendo;
+    await abrir();
+    entrada.value = `${traducir("seleccion.prefijo")}\n${cita}\n\n`;
+    // Se agranda el cuadro para que se vea la cita completa (hasta un límite).
+    entrada.style.height = `${Math.min(entrada.scrollHeight + 2, 200)}px`;
+    entrada.focus();
+    entrada.setSelectionRange(entrada.value.length, entrada.value.length);
+    entrada.scrollTop = entrada.scrollHeight;
+  });
+
   // ---------- Conversación (se guarda en este navegador y sigue entre páginas) ----------
   let historial = leerHistorial();
   let notaPendiente = "";
@@ -625,6 +741,7 @@
     const texto = entrada.value.trim();
     if (!texto || ocupado) return;
     entrada.value = "";
+    entrada.style.height = "";
     burbuja("usuario", texto);
 
     const largoAntes = historial.length;

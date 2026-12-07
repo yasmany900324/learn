@@ -199,6 +199,34 @@
 .agente-modal-confirmar:hover { background: #912018; }
 .agente-modal-acciones button:focus-visible { outline: 2px solid var(--agente-primario); outline-offset: 2px; }
 
+/* Acciones con el texto seleccionado (a la izquierda del botón de Claude) */
+.agente-seleccion {
+  position: fixed;
+  right: calc(var(--agente-derecha) + var(--agente-ancho-boton, 220px) + 10px);
+  bottom: 22px;
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--agente-borde);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15, 10, 40, 0.25);
+  animation: agente-aparecer 0.15s ease-out;
+  transition: right 0.2s;
+}
+.agente-seleccion[hidden] { display: none; }
+.agente-seleccion button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--agente-primario); cursor: pointer;
+}
+.agente-seleccion button:hover { background: var(--agente-claro); }
+.agente-seleccion button:focus-visible { outline: 2px solid var(--agente-primario); outline-offset: 1px; }
+.agente-seleccion button.hecho { color: #1e8e5a; }
+.agente-seleccion button.activo { background: var(--agente-primario); color: #fff; }
+@keyframes agente-aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
 @media (max-width: 560px) {
   .agente-boton-texto { display: none; }
   .agente-boton { padding: 12px 14px; }
