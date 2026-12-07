@@ -375,3 +375,184 @@ body.con-busqueda .pestana { right: calc(min(300px, 100vw - 32px) + 16px); }
   .panel-busqueda { top: auto; height: 45vh; }
   body.con-busqueda .pestana { right: 0; }
 }
+
+/* ---------- Modo edición ---------- */
+.herramientas-edicion {
+  position: fixed; top: 66px; left: 22px; z-index: 5;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.herramientas-edicion button {
+  font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  padding: 8px 14px; border-radius: 10px;
+}
+.boton-nuevo-tema { border: 0; background: var(--primario); color: #14102a; box-shadow: 0 6px 20px rgba(166, 133, 255, 0.35); }
+.boton-nuevo-tema:hover { filter: brightness(1.08); }
+.boton-modo { border: 1px solid var(--borde); background: var(--superficie); color: var(--suave); }
+.boton-modo:hover { color: var(--texto); border-color: var(--primario); }
+.boton-modo[aria-pressed="true"] { color: #d9ccff; border-color: #4a4366; background: #221d35; }
+.pista-edicion { font-size: 0.8rem; color: var(--suave); }
+.herramientas-edicion button:focus-visible,
+.form-tema button:focus-visible,
+.menu-edicion button:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+body.modo-edicion #grafo { cursor: default; }
+body.conectando #grafo, body.conectando .nodo { cursor: crosshair; }
+.linea-conexion { stroke: var(--primario); stroke-width: 2.5; stroke-dasharray: 7 6; pointer-events: none; }
+.nodo.destino-conexion circle:not(.anillo) { stroke: var(--primario); stroke-width: 6; }
+.pista-conectar {
+  position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 7; margin: 0;
+  padding: 8px 16px; border-radius: 10px; border: 1px dashed var(--primario);
+  background: #221d35; color: #d9ccff; font-size: 0.9rem;
+}
+
+/* Menú contextual */
+.menu-edicion {
+  position: fixed; z-index: 30; min-width: 220px; padding: 6px;
+  background: #1f2130; border: 1px solid #34374a; border-radius: 10px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.menu-edicion button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 6px; background: none;
+  color: var(--texto); font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer;
+}
+.menu-edicion button:hover, .menu-edicion button:focus { background: #2a2342; outline: none; }
+.menu-edicion .icono { width: 16px; text-align: center; color: var(--suave); }
+.menu-edicion kbd { margin-left: auto; font: inherit; font-size: 0.75rem; color: var(--suave); }
+.menu-edicion .peligro, .menu-edicion .peligro .icono { color: #ff7b7b; }
+.menu-edicion hr { border: 0; border-top: 1px solid var(--borde); margin: 4px 0; }
+
+/* Panel: botón de editar y formulario */
+.editar-tema { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.panel-tema.editando .chat { display: none; }
+.form-tema { display: flex; flex-direction: column; gap: 14px; }
+.cabecera-edicion { display: flex; align-items: center; gap: 10px; padding-right: 80px; flex-wrap: wrap; }
+.insignia-edicion {
+  background: #2a2342; color: #c8b6ff; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+}
+.archivo-tema { font-size: 0.8rem; color: var(--suave); }
+.archivo-tema code { background: #0f1018; padding: 1px 6px; border-radius: 5px; }
+
+.pestanas-idioma { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); }
+.pestana-idioma {
+  border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px;
+  background: none; color: var(--suave); padding: 7px 14px; border-radius: 8px 8px 0 0;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.pestana-idioma:hover { color: var(--texto); }
+.pestana-idioma[aria-selected="true"] { color: #c8b6ff; border-color: var(--borde); background: #1f2130; }
+.marca-ingles { font-size: 0.7rem; background: #33281a; color: #f2b45c; padding: 1px 6px; border-radius: 6px; margin-left: 4px; font-weight: 600; }
+
+.form-tema .campo { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--suave); }
+.form-tema .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-tema input, .form-tema select, .form-tema textarea {
+  width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--borde);
+  background: #0f1018; color: var(--texto); font: inherit; font-size: 0.93rem; font-weight: 400;
+}
+.form-tema input:focus, .form-tema select:focus, .form-tema textarea:focus { outline: none; border-color: var(--primario); }
+.form-tema .campo-titulo { font-size: 1.2rem; font-weight: 700; }
+.form-tema textarea { resize: vertical; min-height: 220px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.85rem; line-height: 1.55; }
+.form-tema textarea:disabled { opacity: 0.6; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.chips-entrada {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px;
+  border: 1px solid var(--borde); border-radius: 8px; background: #0f1018; cursor: text;
+}
+.chips-entrada:focus-within { border-color: var(--primario); }
+.form-tema .chips-entrada input { flex: 1; min-width: 100px; width: auto; border: 0; padding: 3px 4px; background: none; }
+.chip-etiqueta {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px;
+  background: #2a2342; color: #c8b6ff; font-size: 0.82rem; font-weight: 500;
+}
+.chip-etiqueta button {
+  width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: inherit;
+  cursor: pointer; font-size: 0.95rem; line-height: 1;
+}
+.chip-etiqueta button:hover { background: rgba(255, 255, 255, 0.12); }
+.conexiones-tema { display: flex; flex-wrap: wrap; gap: 6px; }
+.conexiones-tema .ayuda { margin: 0; font-weight: 400; }
+.form-tema small.ayuda { font-weight: 400; }
+
+.cabecera-apuntes { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.segmentado { display: inline-flex; background: #0f1018; border-radius: 8px; padding: 3px; }
+.segmentado button {
+  border: 0; background: none; color: var(--suave); padding: 4px 10px; border-radius: 6px;
+  font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.segmentado button[aria-pressed="true"] { background: #2a2342; color: #c8b6ff; }
+.previa-apuntes { min-height: 220px; padding: 2px 14px; border: 1px solid var(--borde); border-radius: 8px; font-weight: 400; color: var(--texto); font-size: 0.95rem; }
+
+.pie-edicion {
+  position: sticky; bottom: -40px; z-index: 2;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 4px -26px -40px; padding: 14px 26px 18px;
+  background: var(--superficie); border-top: 1px solid var(--borde);
+}
+.zona-eliminar { margin: 0; }
+.sin-guardar { margin-right: auto; color: #f2b45c; font-size: 0.85rem; font-weight: 600; }
+.pie-edicion .sin-guardar[hidden] + button { margin-left: auto; }
+.pie-edicion { justify-content: flex-end; }
+.boton-secundario, .boton-principal, .boton-peligro {
+  font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: 9px;
+}
+.boton-secundario { border: 1px solid #34374a; background: none; color: var(--texto); }
+.boton-secundario:hover { border-color: var(--primario); }
+.boton-principal { border: 0; background: var(--primario); color: #14102a; }
+.boton-principal:hover { filter: brightness(1.08); }
+.boton-peligro { border: 0; background: #e5484d; color: #fff; }
+.pie-edicion button:disabled { opacity: 0.55; cursor: wait; }
+.enlace.peligro { color: #ff7b7b; text-decoration: none; font-size: 0.85rem; }
+.enlace.peligro:hover { text-decoration: underline; }
+
+/* Confirmación */
+.dialogo-confirmar {
+  width: min(420px, 92vw); padding: 22px; border: 1px solid var(--borde); border-radius: 14px;
+  background: var(--superficie); color: var(--texto); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.dialogo-confirmar::backdrop { background: rgba(0, 0, 0, 0.55); }
+.dialogo-confirmar h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.dialogo-confirmar p { margin: 0 0 18px; color: var(--suave); line-height: 1.5; }
+.acciones-dialogo { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* Aviso de guardado */
+.aviso-edicion {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 25;
+  max-width: min(560px, 90vw); padding: 10px 16px; border-radius: 10px; font-size: 0.9rem;
+  background: #2a2d3e; color: var(--texto); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); cursor: pointer;
+}
+.aviso-ok { background: #1e8e5a; color: #fff; }
+.aviso-error { background: #c53b40; color: #fff; }
+.aviso-edicion a { color: inherit; font-weight: 600; }
+body:has(.panel-tema.abierto) .aviso-edicion { left: calc((100vw - min(460px, 100vw)) / 2); }
+
+@media (max-width: 640px) {
+  .herramientas-edicion { top: 108px; }
+  .pista-edicion { display: none; }
+  .form-tema .dos { grid-template-columns: 1fr; }
+}
+
+/* Campo que acaba de rellenar Claude */
+.rellenado-claude { animation: rellenado-claude 1.6s ease-out; }
+@keyframes rellenado-claude { 0%, 30% { box-shadow: 0 0 0 3px rgba(166, 133, 255, 0.55); border-color: var(--primario); } 100% { box-shadow: none; } }
+
+/* Borrador: cambios guardados que todavía no se publicaron */
+.borrador {
+  display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px;
+  border: 1px solid #5a4a26; border-radius: 10px; background: #2a2218;
+}
+.borrador-detalle { position: relative; }
+.borrador-detalle summary { cursor: pointer; color: #f2b45c; font-size: 0.88rem; font-weight: 600; list-style: none; }
+.borrador-detalle summary::-webkit-details-marker { display: none; }
+.punto-borrador { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f2b45c; }
+.borrador-detalle ul {
+  position: absolute; top: calc(100% + 10px); left: -12px; z-index: 8; margin: 0; padding: 10px 14px 10px 28px;
+  min-width: 300px; max-height: 50vh; overflow-y: auto;
+  background: #1f2130; border: 1px solid #34374a; border-radius: 10px; color: var(--texto); font-size: 0.85rem;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.borrador-detalle li { margin: 3px 0; }
+.herramientas-edicion .boton-publicar { border: 0; background: #f2b45c; color: #1d1405; padding: 6px 12px; }
+.herramientas-edicion .boton-publicar:hover { filter: brightness(1.08); }
+.borrador .enlace { font-size: 0.85rem; padding: 0 6px; color: var(--suave); }

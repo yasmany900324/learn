@@ -12,12 +12,25 @@
 // Necesita js/idioma.js antes. Carga js/github.js y js/markdown.js si la página no los tiene.
 
 (() => {
-  const MODELO = "claude-opus-5-5";
+  // Modelos que se pueden elegir en el chat, con su precio en USD por millón de tokens
+  // (entrada, salida y lectura de caché) para mostrar cuánto cuesta cada mensaje.
+  const MODELOS = {
+    "claude-sonnet-5-5": { nombre: "Sonnet 5.5", entrada: 2, salida: 10, cache: 0.1 },
+    "claude-opus-5-5": { nombre: "Opus 5.5", entrada: 4, salida: 20, cache: 0.2 },
+    "claude-haiku-5-5": { nombre: "Haiku 5.5", entrada: 0.1, salida: 0.5, cache: 0.01 },
+  };
+  const MODELO_POR_DEFECTO = "claude-sonnet-5-5";
+  const CLAVE_MODELO = "agente:modelo";
+  const CLAVE_GASTO = "agente:gasto-sesion";
+  const MAX_PASOS = 15; // herramientas por mensaje antes de parar y preguntar
+  const MAX_TURNOS = 10; // mensajes tuyos (con sus respuestas) que se le reenvían a Claude
+  const MAX_VIEJO = 1500; // caracteres que se conservan de resultados y entradas de turnos anteriores
+  const AVISO_GASTO = 1; // USD por mensaje a partir de los que se muestra un aviso
   const CLAVE_API = "anthropic-api-key";
   const CLAVE_HISTORIAL = "agente:historial";
   const CLAVE_ULTIMO = "agente:ultimo-commit";
   const CLAVE_ABIERTO = "agente:abierto";
-  const MAX_LECTURA = 120000; // caracteres por archivo leído
+  const MAX_LECTURA = 30000; // caracteres por lectura; para archivos más largos Claude pide un rango de líneas
 
   // Archivos que el agente no puede tocar (él mismo y lo que necesita para funcionar).
   const BLOQUEADOS = [/^js\/agente\.js$/, /^css\/agente\.css$/, /^js\/github\.js$/, /^js\/vendor\//];
@@ -42,6 +55,7 @@
     <section class="agente-panel" hidden>
       <header class="agente-cabecera">
         <strong class="agente-titulo"></strong>
+        <select class="agente-modelo"></select>
         <button type="button" class="agente-enlace agente-nueva"></button>
         <button type="button" class="agente-x agente-cerrar">×</button>
       </header>
@@ -80,6 +94,15 @@
   boton.title = traducir("agente.abrir");
   $(".agente-titulo").textContent = traducir("agente.titulo");
   $(".agente-nueva").textContent = traducir("agente.nueva");
+
+  // Modelo elegido (se recuerda en este navegador).
+  const selectorModelo = $(".agente-modelo");
+  selectorModelo.title = traducir("agente.modelo");
+  selectorModelo.setAttribute("aria-label", traducir("agente.modelo"));
+  for (const [id, m] of Object.entries(MODELOS)) selectorModelo.add(new Option(m.nombre, id));
+  const modeloActual = () => (MODELOS[localStorage.getItem(CLAVE_MODELO)] ? localStorage.getItem(CLAVE_MODELO) : MODELO_POR_DEFECTO);
+  selectorModelo.value = modeloActual();
+  selectorModelo.addEventListener("change", () => localStorage.setItem(CLAVE_MODELO, selectorModelo.value));
   $(".agente-cerrar").setAttribute("aria-label", traducir("agente.cerrar"));
   $(".agente-cerrar").title = traducir("agente.cerrar");
   deshacer.textContent = traducir("agente.deshacer");
@@ -306,7 +329,7 @@
   });
 
   // ---------- Conversación (se guarda en este navegador y sigue entre páginas) ----------
-  let historial = leerHistorial();
+  let historial = compactar(leerHistorial());
   let notaPendiente = "";
   let ocupado = false;
 
@@ -343,7 +366,7 @@
     historial.forEach((m) => {
       const texto = textoDe(m.content).trim();
       if (!texto) return;
-      if (m.role === "user") burbuja("usuario", texto);
+      if (m.role === "user") burbuja("usuario", texto.replace(/^\[Página abierta: [^\]]*\]\s*/, ""));
       else pintarMarkdown(burbuja("claude"), texto);
     });
   }
@@ -379,7 +402,7 @@
       "Puedes leer cualquier archivo del repositorio y proponer cambios con tus herramientas. El usuario revisa cada propuesta y decide si se aplica; si la aplica, se guarda como un commit.",
       "",
       "Estructura del sitio (HTML, CSS y JavaScript sin frameworks ni compilación):",
-      "- index.html (inicio con los cursos), curso.html (detalle de un curso), conocimiento.html (mapa de temas 'What I Know' con chat), editor.html (editor de cursos y temas).",
+      "- index.html (inicio con los cursos), curso.html (detalle de un curso), conocimiento.html (mapa de temas 'What I Know' con chat; con el modo edición se crean, editan, conectan y eliminan temas desde el propio mapa, en js/mapa-edicion.js), editor.html (editor de cursos).",
       "- css/estilos.css (inicio, curso y editor), css/conocimiento.css (mapa), css/editor.css.",
       "- js/idioma.js tiene TODOS los textos de la interfaz en español (es) e inglés (en). Si agregas o cambias un texto visible, ponlo en los dos idiomas y úsalo con data-i18n / data-i18n-placeholder / data-i18n-title en el HTML o con traducir(\"clave\") en JavaScript.",
       "- data/cursos.json (cursos: id, titulo, instructor, categoria, estado, urlUdemy, carpeta, descripcion, secciones, y opcionales tituloEn, categoriaEn, descripcionEn). Cada sección es un objeto { id, titulo, tituloEn?, subtitulo?, subtituloEn?, progreso }: id es estable y único dentro del curso, progreso es un número de 0 a 100 (puede tener decimales). El progreso del curso es el promedio de sus secciones.",
@@ -395,7 +418,8 @@
       "- Después de aplicar, recuerda que la página publicada tarda 1 o 2 minutos en actualizarse.",
       "- Puedes usar Markdown en tus respuestas. No incluyas etiquetas internas en XML.",
       "",
-      `Página que el usuario tiene abierta: ${location.pathname.split("/").pop() || "index.html"}${location.search}${location.hash}`,
+      "Cada mensaje del usuario empieza con [Página abierta: ...], la página que tiene abierta en ese momento.",
+      ...(herramientasPagina() ? ["", herramientasPagina().instrucciones()] : []),
       traducir("agente.idioma-respuesta"),
     ].join("\n");
   }
@@ -408,10 +432,16 @@
     },
     {
       name: "leer_archivo",
-      description: "Lee el contenido actual (en GitHub) de un archivo del repositorio.",
+      description:
+        `Lee el contenido actual (en GitHub) de un archivo del repositorio. Devuelve como mucho ${MAX_LECTURA} caracteres; ` +
+        "en archivos grandes lee solo el rango de líneas que necesitas (desde_linea, hasta_linea), por ejemplo después de buscar dónde está lo que cambias.",
       input_schema: {
         type: "object",
-        properties: { ruta: { type: "string", description: "Ruta desde la raíz, por ejemplo css/estilos.css" } },
+        properties: {
+          ruta: { type: "string", description: "Ruta desde la raíz, por ejemplo css/estilos.css" },
+          desde_linea: { type: "integer", description: "Opcional: primera línea a leer (desde 1)." },
+          hasta_linea: { type: "integer", description: "Opcional: última línea a leer (incluida)." },
+        },
         required: ["ruta"],
       },
     },
@@ -453,6 +483,11 @@
     },
   ];
 
+  // Herramientas extra que ofrece la página abierta (por ejemplo, el panel de edición
+  // del mapa en js/mapa-edicion.js): window.herramientasPagina = { instrucciones(), herramientas, ejecutar(nombre, entrada) }.
+  const herramientasPagina = () => window.herramientasPagina || null;
+  const todasLasHerramientas = () => [...HERRAMIENTAS, ...(herramientasPagina()?.herramientas || [])];
+
   // ---------- Herramientas ----------
   async function ejecutar(uso) {
     const resultado = (contenido, error = false) => ({
@@ -473,11 +508,15 @@
         if (/^js\/vendor\//.test(ruta)) return resultado("Esa es una librería externa; no hace falta leerla.", true);
         const texto = await GitHub.leer(ruta);
         if (texto == null) return resultado(`No existe el archivo ${ruta}.`, true);
-        return resultado(texto.length > MAX_LECTURA ? texto.slice(0, MAX_LECTURA) + "\n[...archivo recortado...]" : texto);
+        return resultado(recortarLectura(texto, uso.input.desde_linea, uso.input.hasta_linea));
       }
       if (uso.name === "proponer_cambios") {
         aviso(traducir("agente.preparando"));
         return resultado(await proponer(uso.input));
+      }
+      const pagina = herramientasPagina();
+      if (pagina?.herramientas.some((h) => h.name === uso.name)) {
+        return resultado(await pagina.ejecutar(uso.name, uso.input || {}, aviso));
       }
       return resultado(`Herramienta desconocida: ${uso.name}`, true);
     } catch (error) {
@@ -487,6 +526,23 @@
 
   function aviso(texto) {
     burbuja("aviso", texto);
+  }
+
+  // Devuelve el rango de líneas pedido (o el archivo entero) sin pasar de MAX_LECTURA caracteres.
+  function recortarLectura(texto, desde, hasta) {
+    const lineas = texto.split("\n");
+    const total = lineas.length;
+    const ini = Math.max(1, Math.floor(desde) || 1);
+    const fin = Math.min(total, Math.floor(hasta) || total);
+    let parte = lineas.slice(ini - 1, fin).join("\n");
+    let ultima = fin;
+    if (parte.length > MAX_LECTURA) {
+      parte = parte.slice(0, MAX_LECTURA);
+      parte = parte.slice(0, parte.lastIndexOf("\n") + 1 || parte.length);
+      ultima = ini + parte.split("\n").length - 2;
+    }
+    const rango = ini > 1 || ultima < total ? `[Líneas ${ini}-${ultima} de ${total}. Pide otro rango con desde_linea/hasta_linea si necesitas más.]\n` : "";
+    return rango + parte;
   }
 
   // Calcula el contenido final de cada archivo y valida antes de mostrar la propuesta.
@@ -734,6 +790,80 @@
     }
   });
 
+  // Quita los bloques de razonamiento (thinking) de los turnos anteriores a "desde".
+  // La API no los necesita y, si el prompt de sistema cambió (otra página, otra versión del
+  // sitio o una conversación guardada), los rechaza con "Invalid signature in thinking block".
+  // Los del turno actual se conservan: hacen falta mientras Claude usa herramientas.
+  function sinRazonamientoViejo(lista, desde) {
+    return lista.map((m, i) => {
+      if (i >= desde || m.role !== "assistant" || !Array.isArray(m.content)) return m;
+      const content = m.content.filter((b) => b.type !== "thinking" && b.type !== "redacted_thinking");
+      return { ...m, content: content.length ? content : [{ type: "text", text: "…" }] };
+    });
+  }
+
+  // Achica la conversación guardada para que reenviarla cueste poco:
+  // - se queda con los últimos MAX_TURNOS mensajes del usuario y sus respuestas;
+  // - quita el razonamiento de Claude;
+  // - recorta los resultados de herramientas y las entradas largas (archivos leídos,
+  //   contenido de propuestas), que ya no hacen falta enteros.
+  // Se aplica al terminar cada mensaje, así durante un mensaje la conversación no cambia
+  // y la caché de la API sirve en cada paso.
+  function esInicioDeTurno(m) {
+    return m.role === "user" && (typeof m.content === "string" || m.content.some((b) => b.type === "text"));
+  }
+  function recortarViejo(valor) {
+    if (typeof valor === "string")
+      return valor.length > MAX_VIEJO ? `${valor.slice(0, MAX_VIEJO)}\n[...recortado; vuelve a leerlo si lo necesitas...]` : valor;
+    if (Array.isArray(valor)) return valor.map(recortarViejo);
+    if (valor && typeof valor === "object") return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, recortarViejo(v)]));
+    return valor;
+  }
+  function compactar(lista) {
+    const inicios = lista.map((m, i) => (esInicioDeTurno(m) ? i : -1)).filter((i) => i >= 0);
+    const corte = inicios.length > MAX_TURNOS ? inicios[inicios.length - MAX_TURNOS] : 0;
+    return sinRazonamientoViejo(lista.slice(corte), Infinity).map((m, i) => {
+      if (!Array.isArray(m.content)) return m;
+      // Si el corte cae en un mensaje que también trae resultados de herramientas, esos
+      // resultados ya no tienen a qué responder: se quitan.
+      if (i === 0) m = { ...m, content: m.content.filter((b) => b.type !== "tool_result") };
+      return {
+        ...m,
+        content: m.content.map((b) =>
+          b.type === "tool_result" ? { ...b, content: recortarViejo(b.content) } : b.type === "tool_use" ? { ...b, input: recortarViejo(b.input) } : b
+        ),
+      };
+    });
+  }
+
+  // ---------- Costo ----------
+  // Precio aproximado de una respuesta según su uso de tokens. Escribir en la caché
+  // cuesta 1,25 veces la entrada normal; leerla, una fracción.
+  function costoDe(usage, modelo) {
+    const p = MODELOS[modelo] || MODELOS[MODELO_POR_DEFECTO];
+    const u = usage || {};
+    return (
+      ((u.input_tokens || 0) * p.entrada +
+        (u.cache_creation_input_tokens || 0) * p.entrada * 1.25 +
+        (u.cache_read_input_tokens || 0) * p.cache +
+        (u.output_tokens || 0) * p.salida) /
+      1e6
+    );
+  }
+  const dolares = (n) => `$${n < 0.01 ? n.toFixed(3) : n.toFixed(2)}`;
+  function mostrarCosto(costo, modelo) {
+    const sesion = (parseFloat(sessionStorage.getItem(CLAVE_GASTO)) || 0) + costo;
+    sessionStorage.setItem(CLAVE_GASTO, String(sesion));
+    const div = burbuja(
+      "costo",
+      traducir("agente.costo", { mensaje: dolares(costo), sesion: dolares(sesion), modelo: MODELOS[modelo]?.nombre || modelo })
+    );
+    if (costo >= AVISO_GASTO) {
+      div.classList.add("caro");
+      div.textContent += ` · ${traducir("agente.costo-alto")}`;
+    }
+  }
+
   // ---------- Enviar ----------
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -745,23 +875,38 @@
     burbuja("usuario", texto);
 
     const largoAntes = historial.length;
-    historial.push({ role: "user", content: notaPendiente ? `${notaPendiente}\n\n${texto}` : texto });
+    // La página abierta va en el mensaje (no en el prompt de sistema): el prompt de sistema
+    // tiene que ser siempre el mismo para que la API acepte los bloques de razonamiento anteriores.
+    const pagina = `[Página abierta: ${location.pathname.split("/").pop() || "index.html"}${location.search}${location.hash}]`;
+    const textoUsuario = `${pagina}\n\n${notaPendiente ? `${notaPendiente}\n\n` : ""}${texto}`;
+    const ultimo = historial[historial.length - 1];
+    // Si el mensaje anterior se cortó por el límite de pasos, la conversación termina en
+    // resultados de herramientas: el texto nuevo va en ese mismo mensaje.
+    const pegado = ultimo?.role === "user" && Array.isArray(ultimo.content);
+    if (pegado) historial[historial.length - 1] = { ...ultimo, content: [...ultimo.content, { type: "text", text: textoUsuario }] };
+    else historial.push({ role: "user", content: textoUsuario });
+    const ultimoAntes = ultimo;
     notaPendiente = "";
     ocupado = enviar.disabled = true;
 
+    const modelo = modeloActual();
+    let costo = 0;
     try {
       const api = await obtenerCliente();
-      for (;;) {
+      for (let paso = 1; ; paso++) {
         const div = burbuja("claude", "…");
         const stream = api.beta.messages.stream({
-          model: MODELO,
+          model: modelo,
           max_tokens: 64000,
-          output_config: { effort: "medium" },
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
+          output_config: { effort: "low" },
+          // Caché automática: lo que ya se envió (instrucciones, herramientas y conversación)
+          // se cobra a una fracción del precio en los pasos siguientes.
+          cache_control: { type: "ephemeral" },
+          // Haiku no tiene modelo de respaldo si rechaza una pregunta.
+          ...(modelo === "claude-haiku-5-5" ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }),
           system: instrucciones(),
-          tools: HERRAMIENTAS,
-          messages: historial,
+          tools: todasLasHerramientas(),
+          messages: sinRazonamientoViejo(historial, largoAntes),
         });
 
         let escrito = "";
@@ -773,10 +918,11 @@
           }
         }
         const final = await stream.finalMessage();
+        costo += costoDe(final.usage, modelo);
 
         if (final.stop_reason === "refusal") {
           div.textContent = traducir("chat.rechazo");
-          historial.length = largoAntes;
+          deshacerEnvio();
           return;
         }
         const textoFinal = textoDe(final.content).trim();
@@ -787,12 +933,21 @@
         const usos = final.content.filter((b) => b.type === "tool_use");
         if (final.stop_reason !== "tool_use" || !usos.length) break;
         const resultados = [];
+        if (paso >= MAX_PASOS) {
+          // Límite de pasos: no se ejecuta nada más y se le pregunta al usuario si sigue.
+          for (const uso of usos)
+            resultados.push({ type: "tool_result", tool_use_id: uso.id, content: traducir("agente.limite-nota"), is_error: true });
+          historial.push({ role: "user", content: resultados });
+          burbuja("aviso", traducir("agente.limite", { pasos: MAX_PASOS }));
+          break;
+        }
         for (const uso of usos) resultados.push(await ejecutar(uso));
         historial.push({ role: "user", content: resultados });
       }
+      historial = compactar(historial);
       guardarHistorial();
     } catch (error) {
-      historial.length = largoAntes;
+      deshacerEnvio();
       const estado = error?.status;
       burbuja(
         "error",
@@ -805,8 +960,14 @@
           : traducir("chat.error", { detalle: error?.message || error })
       );
     } finally {
+      if (costo) mostrarCosto(costo, modelo);
       ocupado = enviar.disabled = false;
       entrada.focus();
+    }
+
+    function deshacerEnvio() {
+      historial.length = largoAntes;
+      if (pegado) historial[largoAntes - 1] = ultimoAntes;
     }
   });
 

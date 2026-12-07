@@ -8,152 +8,132 @@
   <link rel="stylesheet" href="css/editor.css" />
 </head>
 <body>
-  <header class="cabecera cabecera-curso">
-    <div class="contenedor">
-      <div data-selector-idioma></div>
-      <a href="index.html" class="volver"><svg class="icono-volver" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> <span data-i18n="comun.mis-cursos">Mis cursos</span></a> ·
-      <a href="conocimiento.html" class="volver" data-i18n="comun.lo-que-se">What I Know</a>
+  <!-- Cabecera compacta: título, enlaces, conexión e idioma en una sola fila -->
+  <header class="cabecera-editor">
+    <div class="contenedor-ancho fila-cabecera">
       <h1>Editor</h1>
-      <p class="subtitulo" data-i18n="editor.subtitulo">Agrega y modifica cursos, temas y apuntes. Cada cambio se guarda como un commit en GitHub.</p>
+      <nav class="enlaces-cabecera">
+        <a href="index.html"><svg class="icono-volver" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> <span data-i18n="comun.mis-cursos">Mis cursos</span></a>
+        <a href="conocimiento.html" data-i18n="comun.lo-que-se">What I Know</a>
+      </nav>
+      <span class="chip-conexion" id="con-token" hidden>
+        <span aria-hidden="true">✓</span> <strong id="repo-conectado"></strong> ·
+        <button type="button" class="enlace" id="desconectar" data-i18n="editor.desconectar-corto">desconectar</button>
+      </span>
+      <div data-selector-idioma></div>
     </div>
   </header>
 
-  <main class="contenedor">
-    <!-- Conexión -->
-    <section class="panel" id="conexion">
-      <div id="sin-token">
-        <h2 data-i18n="editor.conectar-titulo">Conectar con GitHub</h2>
-        <p data-i18n-html="editor.conectar-texto">Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.</p>
-        <ol class="pasos">
-          <li data-i18n-html="editor.paso1">Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.</li>
-          <li data-i18n-html="editor.paso2">Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).</li>
-          <li data-i18n-html="editor.paso3">En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.</li>
-          <li data-i18n-html="editor.paso4">En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.</li>
-          <li data-i18n="editor.paso5">Genera el token, cópialo y pégalo aquí.</li>
-        </ol>
-        <div class="fila-token">
-          <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" />
-          <button class="boton" id="conectar" data-i18n="editor.conectar">Conectar</button>
-        </div>
-        <p class="ayuda" id="error-conexion"></p>
+  <main class="contenedor-ancho">
+    <!-- Conexión (solo si no hay token) -->
+    <section class="panel" id="sin-token" hidden>
+      <h2 data-i18n="editor.conectar-titulo">Conectar con GitHub</h2>
+      <p data-i18n-html="editor.conectar-texto">Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.</p>
+      <ol class="pasos">
+        <li data-i18n-html="editor.paso1">Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.</li>
+        <li data-i18n-html="editor.paso2">Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).</li>
+        <li data-i18n-html="editor.paso3">En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.</li>
+        <li data-i18n-html="editor.paso4">En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <em>Read and write</em>. Nada más.</li>
+        <li data-i18n="editor.paso5">Genera el token, cópialo y pégalo aquí.</li>
+      </ol>
+      <div class="fila-token">
+        <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" aria-label="Token de GitHub" data-i18n-aria-label="editor.token-aria" />
+        <button class="boton" id="conectar" data-i18n="editor.conectar">Conectar</button>
       </div>
-      <div id="con-token" hidden>
-        <p><span data-i18n="editor.conectado">✓ Conectado a</span> <strong id="repo-conectado"></strong>.
-          <button class="enlace" id="desconectar" data-i18n="editor.desconectar">Desconectar (quitar token)</button>
-        </p>
-      </div>
+      <p class="ayuda" id="error-conexion"></p>
     </section>
 
-    <div id="zona-editor" hidden>
-      <nav class="pestanas" role="tablist">
-        <button class="pestana activa" data-vista="cursos" role="tab" data-i18n="editor.cursos">Cursos</button>
-        <button class="pestana" data-vista="temas" role="tab" data-i18n="editor.temas">Temas y apuntes</button>
-      </nav>
+    <div class="editor" id="zona-editor" hidden>
+      <!-- Lista de cursos -->
+      <aside class="lista">
+        <div class="lista-arriba">
+          <input type="search" id="buscar-curso" placeholder="Buscar curso…" aria-label="Buscar curso" data-i18n-placeholder="editor.buscar-curso" data-i18n-aria-label="editor.buscar-curso" />
+          <button type="button" class="boton nuevo" id="nuevo" data-i18n="editor.nuevo">+ Nuevo</button>
+        </div>
+        <p class="titulo-lista" id="cuenta-cursos"></p>
+        <ul id="lista"></ul>
+        <p class="ayuda" id="sin-resultados" hidden data-i18n="editor.sin-resultados">No hay cursos que coincidan.</p>
+        <div class="leyenda-estados" aria-hidden="true">
+          <span><i class="punto punto-pendiente"></i><span data-i18n="estado.pendiente">Pendiente</span></span>
+          <span><i class="punto punto-en-curso"></i><span data-i18n="estado.en-curso">En curso</span></span>
+          <span><i class="punto punto-completado"></i><span data-i18n="estado.completado">Completado</span></span>
+        </div>
+        <p class="nota-temas" data-i18n-html="editor.nota-temas">Los temas y apuntes se editan en el <a href="conocimiento.html">mapa What I Know</a>, con «✎ Editar mapa».</p>
+      </aside>
 
-      <div class="editor">
-        <aside class="lista">
-          <button class="boton boton-secundario nuevo" id="nuevo" data-i18n="editor.nuevo">+ Nuevo</button>
-          <ul id="lista"></ul>
-        </aside>
+      <!-- Formulario del curso -->
+      <form class="panel formulario" id="form-curso" hidden novalidate>
+        <div class="titulo-form">
+          <h2 id="titulo-curso"></h2>
+          <p class="url-curso" id="url-curso"><span data-i18n="editor.url">URL:</span> <code id="url-curso-texto"></code></p>
+        </div>
 
-        <!-- Formulario de curso -->
-        <form class="panel formulario" id="form-curso" hidden>
-          <h2 id="titulo-curso" data-i18n="editor.curso">Curso</h2>
-          <!-- Textos del curso: una pestaña por idioma -->
-          <div class="bloque-idiomas">
-            <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
-              <button type="button" class="pestana-idioma" role="tab" id="tab-curso-es" aria-controls="panel-curso-es" aria-selected="true" lang="es">Español</button>
-              <button type="button" class="pestana-idioma" role="tab" id="tab-curso-en" aria-controls="panel-curso-en" aria-selected="false" tabindex="-1" lang="en">English</button>
-            </div>
-            <div class="panel-idioma" role="tabpanel" id="panel-curso-es" aria-labelledby="tab-curso-es">
+        <!-- Datos (una pestaña por idioma) -->
+        <section class="bloque">
+          <h3 class="titulo-bloque" data-i18n="editor.bloque-datos">Datos</h3>
+          <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
+            <button type="button" class="pestana-idioma" role="tab" id="tab-curso-es" aria-controls="panel-curso-es" aria-selected="true" lang="es">Español</button>
+            <button type="button" class="pestana-idioma" role="tab" id="tab-curso-en" aria-controls="panel-curso-en" aria-selected="false" tabindex="-1" lang="en">English</button>
+          </div>
+          <div class="panel-idioma" role="tabpanel" id="panel-curso-es" aria-labelledby="tab-curso-es">
+            <div class="dos">
               <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
               <label><span data-i18n="editor.campo-categoria">Categoría</span> <input name="categoria" list="categorias" placeholder="Frontend, Backend..." /></label>
-              <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
             </div>
-            <div class="panel-idioma" role="tabpanel" id="panel-curso-en" aria-labelledby="tab-curso-en" hidden>
+            <label><span data-i18n="editor.campo-descripcion">Descripción</span> <textarea name="descripcion" rows="3"></textarea></label>
+          </div>
+          <div class="panel-idioma" role="tabpanel" id="panel-curso-en" aria-labelledby="tab-curso-en" hidden>
+            <div class="dos">
               <label><span data-i18n="editor.campo-titulo-en-tab">Título (opcional)</span> <input name="tituloEn" lang="en" /></label>
               <label><span data-i18n="editor.campo-categoria-en-tab">Categoría (opcional)</span> <input name="categoriaEn" lang="en" /></label>
-              <label><span data-i18n="editor.campo-descripcion-en-tab">Descripción (opcional)</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
-              <small class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</small>
             </div>
+            <label><span data-i18n="editor.campo-descripcion-en-tab">Descripción (opcional)</span> <textarea name="descripcionEn" rows="3" lang="en"></textarea></label>
+            <small class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</small>
           </div>
-          <label><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
+          <label id="campo-id"><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
             <small data-i18n="editor.campo-id-ayuda-curso">Se usa en la URL. No se puede cambiar después de crearlo.</small></label>
-          <div class="dos">
-            <label><span data-i18n="editor.campo-instructor">Instructor</span> <input name="instructor" /></label>
-            <label><span data-i18n="editor.campo-estado">Estado</span>
-              <select name="estado">
-                <option value="pendiente" data-i18n="estado.pendiente">Pendiente</option>
-                <option value="en-curso" data-i18n="estado.en-curso">En curso</option>
-                <option value="completado" data-i18n="estado.completado">Completado</option>
-              </select>
-            </label>
-          </div>
+        </section>
+
+        <!-- Estado e instructor -->
+        <section class="bloque dos">
+          <fieldset class="grupo-estado">
+            <legend class="titulo-bloque" data-i18n="editor.campo-estado">Estado</legend>
+            <div class="segmentos">
+              <label class="segmento seg-pendiente"><input type="radio" name="estado" value="pendiente" /> <span data-i18n="estado.pendiente">Pendiente</span></label>
+              <label class="segmento seg-en-curso"><input type="radio" name="estado" value="en-curso" /> <span data-i18n="estado.en-curso">En curso</span></label>
+              <label class="segmento seg-completado"><input type="radio" name="estado" value="completado" /> <span data-i18n="estado.completado">Completado</span></label>
+            </div>
+          </fieldset>
+          <label><span class="titulo-bloque" data-i18n="editor.campo-instructor">Instructor</span> <input name="instructor" /></label>
+        </section>
+
+        <!-- Enlaces -->
+        <section class="bloque">
+          <h3 class="titulo-bloque" data-i18n="editor.bloque-enlaces">Enlaces</h3>
           <div class="dos">
             <label><span data-i18n="editor.campo-udemy">Enlace a Udemy</span> <input name="urlUdemy" type="url" placeholder="https://www.udemy.com/course/..." /></label>
             <label><span data-i18n="editor.campo-carpeta">Carpeta de ejercicios</span> <input name="carpeta" placeholder="cursos/mi-curso/" data-i18n-placeholder="editor.campo-carpeta-placeholder" /></label>
           </div>
-          <div class="secciones-editor">
-            <div class="apuntes-cabecera">
-              <span data-i18n="editor.campo-secciones">Secciones</span>
-              <button type="button" class="enlace" id="agregar-seccion" data-i18n="editor.agregar-seccion">+ Agregar sección</button>
-            </div>
-            <ol class="tarjetas-secciones" id="tarjetas-secciones"></ol>
-            <p class="ayuda" id="sin-secciones" data-i18n="editor.sin-secciones">Todavía no hay secciones.</p>
-            <small data-i18n="editor.secciones-ayuda">Los cambios en las secciones se guardan al pulsar «Guardar en GitHub».</small>
-          </div>
-          <div class="acciones-form">
-            <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
-            <button type="button" class="boton-peligro" id="eliminar-curso" data-i18n="editor.eliminar-curso">Eliminar curso</button>
-          </div>
-        </form>
+        </section>
 
-        <!-- Formulario de tema -->
-        <form class="panel formulario" id="form-tema" hidden>
-          <h2 id="titulo-tema" data-i18n="editor.tema">Tema</h2>
-          <label><span data-i18n="editor.campo-titulo">Título</span> <input name="titulo" required /></label>
-          <label><span data-i18n="editor.campo-id">Identificador</span> <input name="identificador" pattern="[a-z0-9-]+" title="Minúsculas, números y guiones" data-i18n-title="editor.campo-id-title" required />
-            <small data-i18n="editor.campo-id-ayuda-tema">Se usa para el archivo de apuntes. No se puede cambiar después de crearlo.</small></label>
-          <div class="dos">
-            <label><span data-i18n="editor.campo-curso">Curso</span> <select name="curso" id="select-curso"></select></label>
-            <label><span data-i18n="editor.campo-etiquetas">Etiquetas</span> <input name="etiquetas" placeholder="javascript, dom, eventos" data-i18n-placeholder="editor.campo-etiquetas-placeholder" />
-              <small data-i18n="editor.campo-etiquetas-ayuda">Separadas por comas.</small></label>
+        <!-- Secciones -->
+        <section class="bloque secciones-editor">
+          <div class="cabecera-secciones">
+            <h3 class="titulo-bloque" data-i18n="editor.campo-secciones">Secciones</h3>
+            <span class="progreso-curso" id="progreso-curso"></span>
           </div>
-          <label><span data-i18n="editor.campo-padre">Dentro de (submapa)</span> <select name="padre" id="select-padre"></select>
-            <small data-i18n="editor.campo-padre-ayuda">El tema aparece dentro del mapa de ese tema. Vacío: mapa principal.</small></label>
-          <fieldset>
-            <legend data-i18n="editor.conectado-con">Conectado con</legend>
-            <div class="chips-check" id="conexiones"></div>
-          </fieldset>
-          <div class="apuntes-cabecera">
-            <span data-i18n="editor.apuntes">Apuntes (Markdown)</span>
-            <button type="button" class="enlace" id="ver-previa" data-i18n="editor.ver-previa">Ver vista previa</button>
-          </div>
-          <textarea name="apuntes" id="apuntes" rows="16" placeholder="# Título&#10;&#10;- Lo que aprendí...&#10;&#10;```js&#10;código de ejemplo&#10;```" data-i18n-placeholder="editor.apuntes-placeholder"></textarea>
-          <article class="previa markdown" id="previa" hidden></article>
-          <fieldset class="version-en">
-            <legend data-i18n="editor.version-en">Versión en inglés (opcional)</legend>
-            <p class="ayuda" data-i18n="editor.version-en-ayuda">Se muestra cuando el sitio está en inglés. Si dejas un campo vacío, se usa el español.</p>
-            <div class="dos">
-              <label><span data-i18n="editor.campo-titulo-en">Título en inglés</span> <input name="tituloEn" lang="en" /></label>
-              <label><span data-i18n="editor.campo-etiquetas-en">Etiquetas en inglés</span> <input name="etiquetasEn" lang="en" placeholder="javascript, dom, events" />
-                <small data-i18n="editor.campo-etiquetas-ayuda">Separadas por comas.</small></label>
-            </div>
-            <label><span data-i18n="editor.apuntes-en">Apuntes en inglés (Markdown)</span> <textarea name="apuntesEn" rows="12" lang="en" placeholder="# Title&#10;&#10;- What I learned..."></textarea></label>
-          </fieldset>
-          <div class="acciones-form">
-            <button type="submit" class="boton" data-i18n="editor.guardar">Guardar en GitHub</button>
-            <button type="button" class="boton-peligro" id="eliminar-tema" data-i18n="editor.eliminar-tema">Eliminar tema</button>
-          </div>
-        </form>
+          <ol class="tarjetas-secciones" id="tarjetas-secciones"></ol>
+          <button type="button" class="agregar-seccion" id="agregar-seccion" data-i18n="editor.agregar-seccion">+ Agregar sección</button>
+          <small class="ayuda" data-i18n="editor.secciones-ayuda-orden">Arrastra ⋮⋮ para cambiar el orden (o usa las flechas del teclado sobre él). Se guarda al pulsar «Guardar en GitHub».</small>
+        </section>
+      </form>
 
-        <p class="vacio-editor" id="vacio-editor" data-i18n="editor.vacio">Elige un elemento de la lista o crea uno nuevo.</p>
-      </div>
+      <p class="vacio-editor" id="vacio-editor" data-i18n="editor.vacio-cursos">Elige un curso de la lista o crea uno nuevo.</p>
     </div>
 
     <datalist id="categorias"></datalist>
 
-    <!-- Modal para agregar o editar una sección -->
+    <!-- Fondo oscuro de los modales -->
     <div class="fondo-modal" id="fondo-modal" hidden></div>
 
     <!-- Modal de confirmación (reemplaza a confirm() del navegador) -->
@@ -168,10 +148,10 @@
       </div>
     </dialog>
 
+    <!-- Modal para agregar o editar una sección -->
     <dialog class="modal" id="modal-seccion" aria-labelledby="modal-seccion-titulo">
       <form class="modal-form" id="form-seccion">
         <h2 id="modal-seccion-titulo" data-i18n="editor.nueva-seccion">Nueva sección</h2>
-        <!-- Textos de la sección: una pestaña por idioma -->
         <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
           <button type="button" class="pestana-idioma" role="tab" id="tab-seccion-es" aria-controls="panel-seccion-es" aria-selected="true" lang="es">Español</button>
           <button type="button" class="pestana-idioma" role="tab" id="tab-seccion-en" aria-controls="panel-seccion-en" aria-selected="false" tabindex="-1" lang="en">English</button>
@@ -196,12 +176,23 @@
         </div>
       </form>
     </dialog>
-    <div class="estado-guardado" id="estado" role="status" hidden></div>
   </main>
+
+  <!-- Barra de guardado fija abajo -->
+  <div class="barra-guardado" id="barra-guardado" hidden>
+    <div class="contenedor-ancho fila-guardado">
+      <button type="button" class="enlace-peligro" id="eliminar-curso" data-i18n="editor.eliminar-curso">Eliminar curso</button>
+      <span class="estado-cambios" id="estado-cambios"></span>
+      <span class="atajo"><kbd>Ctrl</kbd>+<kbd>S</kbd></span>
+      <button type="button" class="boton boton-secundario" id="descartar" data-i18n="editor.descartar-boton">Descartar</button>
+      <button type="submit" form="form-curso" class="boton" id="guardar" data-i18n="editor.guardar">Guardar en GitHub</button>
+    </div>
+  </div>
+
+  <div class="estado-guardado" id="estado" role="status" hidden></div>
 
   <script src="js/idioma.js"></script>
   <script src="js/comun.js"></script>
-  <script src="js/markdown.js"></script>
   <script src="js/github.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/agente.js"></script>

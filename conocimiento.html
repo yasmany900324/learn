@@ -15,6 +15,22 @@
     <div data-selector-idioma></div>
   </header>
 
+  <!-- Modo edición (solo visible si este navegador tiene el token de GitHub) -->
+  <div class="herramientas-edicion" id="herramientas-edicion" hidden>
+    <button type="button" class="boton-nuevo-tema" id="nuevo-tema" hidden data-i18n="edicion.nuevo-tema">+ Nuevo tema</button>
+    <button type="button" class="boton-modo" id="modo-edicion" aria-pressed="false" data-i18n="edicion.modo">✎ Editar mapa</button>
+    <div class="borrador" id="borrador" hidden>
+      <details class="borrador-detalle">
+        <summary><span class="punto-borrador" aria-hidden="true"></span> <span id="borrador-texto"></span></summary>
+        <ul id="borrador-lista"></ul>
+      </details>
+      <button type="button" class="boton-publicar" id="publicar" data-i18n="edicion.publicar">Publicar en GitHub</button>
+      <button type="button" class="enlace" id="descartar-borrador" data-i18n="edicion.descartar-borrador">Descartar</button>
+    </div>
+    <span class="pista-edicion" id="pista-edicion" hidden data-i18n="edicion.pista-corta">Clic derecho en un tema para ver acciones · Shift + arrastrar para conectar</span>
+  </div>
+  <p class="pista-conectar" id="pista-conectar" role="status" hidden></p>
+
   <svg id="grafo" aria-label="Mapa de temas" data-i18n-aria-label="mapa.grafo"></svg>
   <div class="leyenda" id="leyenda"></div>
   <p class="pista" data-i18n="mapa.pista">Arrastra los nodos, haz clic en un tema para abrirlo y usa la rueda para hacer zoom. En los temas con anillo, acércate para entrar a su submapa.</p>
@@ -34,16 +50,81 @@
       <button id="minimizar" aria-label="Minimizar panel" title="Minimizar" data-i18n-aria-label="mapa.minimizar-aria" data-i18n-title="mapa.minimizar">–</button>
       <button id="cerrar" aria-label="Cerrar panel" title="Cerrar" data-i18n-aria-label="mapa.cerrar-aria" data-i18n-title="mapa.cerrar">×</button>
     </div>
-    <p class="panel-curso" id="panel-curso"></p>
-    <div class="panel-etiquetas" id="panel-etiquetas"></div>
-    <article class="markdown" id="panel-contenido"></article>
+    <div id="vista-tema">
+      <p class="panel-curso" id="panel-curso"></p>
+      <div class="panel-etiquetas" id="panel-etiquetas"></div>
+      <article class="markdown" id="panel-contenido"></article>
 
-    <p><a class="editar-tema" id="editar-tema" href="editor.html" data-i18n="mapa.editar">✎ Editar este tema</a></p>
-    <p><button type="button" class="ver-submapa" id="ver-submapa" hidden></button></p>
-    <div class="relacionados">
-      <h3 data-i18n="mapa.relacionados">Relacionados</h3>
-      <div id="panel-relacionados"></div>
+      <p><button type="button" class="editar-tema" id="editar-tema" hidden data-i18n="mapa.editar">✎ Editar este tema</button></p>
+      <p><button type="button" class="ver-submapa" id="ver-submapa" hidden></button></p>
+      <div class="relacionados">
+        <h3 data-i18n="mapa.relacionados">Relacionados</h3>
+        <div id="panel-relacionados"></div>
+      </div>
+
     </div>
+
+    <!-- Formulario para crear o editar el tema (modo edición) -->
+    <form class="form-tema" id="form-tema" hidden novalidate>
+      <div class="cabecera-edicion">
+        <span class="insignia-edicion" id="insignia-edicion">Editando</span>
+        <span class="archivo-tema"><span data-i18n="edicion.archivo">archivo:</span> <code id="archivo-tema"></code></span>
+      </div>
+
+      <div class="pestanas-idioma" role="tablist" aria-label="Idioma de los textos" data-i18n-aria-label="edicion.idioma-textos">
+        <button type="button" class="pestana-idioma" role="tab" data-idioma="es" aria-selected="true" lang="es">Español</button>
+        <button type="button" class="pestana-idioma" role="tab" data-idioma="en" aria-selected="false" tabindex="-1" lang="en">English <span class="marca-ingles" id="marca-ingles" data-i18n="edicion.incompleto">incompleto</span></button>
+      </div>
+
+      <label class="campo" data-idioma="es"><span class="solo-lector" data-i18n="edicion.campo-titulo">Título</span>
+        <input name="titulo" class="campo-titulo" autocomplete="off" placeholder="Título del tema" data-i18n-placeholder="edicion.titulo-placeholder" /></label>
+      <label class="campo" data-idioma="en" hidden><span class="solo-lector" data-i18n="edicion.campo-titulo-en">Título en inglés</span>
+        <input name="tituloEn" class="campo-titulo" lang="en" autocomplete="off" placeholder="Title in English (optional)" data-i18n-placeholder="edicion.titulo-en-placeholder" /></label>
+
+      <div class="dos">
+        <label class="campo"><span data-i18n="edicion.campo-curso">Curso</span> <select name="curso"></select></label>
+        <label class="campo"><span data-i18n="edicion.campo-padre">Dentro de</span> <select name="padre"></select></label>
+      </div>
+
+      <div class="campo" data-idioma="es">
+        <span id="etiquetas-es-titulo" data-i18n="edicion.campo-etiquetas">Etiquetas</span>
+        <div class="chips-entrada" id="etiquetas-es"><input aria-labelledby="etiquetas-es-titulo" placeholder="+ etiqueta" data-i18n-placeholder="edicion.etiqueta-placeholder" /></div>
+      </div>
+      <div class="campo" data-idioma="en" hidden>
+        <span id="etiquetas-en-titulo" data-i18n="edicion.campo-etiquetas-en">Etiquetas en inglés</span>
+        <div class="chips-entrada" id="etiquetas-en"><input lang="en" aria-labelledby="etiquetas-en-titulo" placeholder="+ tag" /></div>
+      </div>
+
+      <div class="campo campo-apuntes">
+        <div class="cabecera-apuntes">
+          <span id="apuntes-titulo" data-i18n="edicion.campo-apuntes">Apuntes (Markdown)</span>
+          <span class="segmentado" role="group" aria-label="Modo de los apuntes" data-i18n-aria-label="edicion.modo-apuntes">
+            <button type="button" id="modo-escribir" aria-pressed="true" data-i18n="edicion.escribir">Escribir</button>
+            <button type="button" id="modo-previa" aria-pressed="false" data-i18n="edicion.previa">Vista previa</button>
+          </span>
+        </div>
+        <textarea name="apuntes" data-idioma="es" rows="14" aria-labelledby="apuntes-titulo" placeholder="# Título&#10;&#10;- Lo que aprendí..." data-i18n-placeholder="edicion.apuntes-placeholder"></textarea>
+        <textarea name="apuntesEn" data-idioma="en" rows="14" lang="en" aria-labelledby="apuntes-titulo" hidden placeholder="# Title&#10;&#10;- What I learned..."></textarea>
+        <article class="previa-apuntes markdown" id="previa-apuntes" hidden></article>
+      </div>
+
+      <div class="campo">
+        <div class="cabecera-apuntes">
+          <span data-i18n="edicion.conectado-con">Conectado con</span>
+          <button type="button" class="enlace" id="conectar-desde-form" data-i18n="edicion.conectar-con-boton">+ Conectar con…</button>
+        </div>
+        <div class="conexiones-tema" id="conexiones-tema"></div>
+        <small class="ayuda" data-i18n="edicion.conexiones-ayuda">Las conexiones van al borrador al momento. También puedes hacer Shift + arrastrar de un tema a otro en el mapa.</small>
+      </div>
+
+      <p class="zona-eliminar"><button type="button" class="enlace peligro" id="eliminar-desde-form" data-i18n="edicion.eliminar-tema">Eliminar tema</button></p>
+
+      <div class="pie-edicion">
+        <span class="sin-guardar" id="sin-guardar" hidden data-i18n="edicion.sin-guardar">● Sin guardar</span>
+        <button type="button" class="boton-secundario" id="cancelar-edicion" data-i18n="edicion.cancelar">Cancelar</button>
+        <button type="submit" class="boton-principal" title="Ctrl+S" data-i18n="edicion.guardar">Guardar</button>
+      </div>
+    </form>
 
     <section class="chat" id="chat">
       <div class="chat-titulo">
@@ -79,8 +160,22 @@
     <span aria-hidden="true">‹</span> <span id="pestana-titulo"></span>
   </button>
 
+  <!-- Menú de acciones de un tema (modo edición) -->
+  <div class="menu-edicion" id="menu-edicion" role="menu" hidden></div>
+
+  <dialog class="dialogo-confirmar" id="dialogo-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+    <h2 id="confirmar-titulo" data-i18n="edicion.confirmar-titulo">¿Estás seguro?</h2>
+    <p id="confirmar-texto"></p>
+    <div class="acciones-dialogo">
+      <button type="button" class="boton-secundario" id="confirmar-no" data-i18n="edicion.cancelar">Cancelar</button>
+      <button type="button" class="boton-peligro" id="confirmar-si">Aceptar</button>
+    </div>
+  </dialog>
+
+  <div class="aviso-edicion" id="aviso-edicion" role="status" hidden></div>
+
   <script src="js/idioma.js"></script>
-  <script src="js/datos.js" data-scripts="js/markdown.js js/conocimiento.js módulo:js/chat.js"></script>
+  <script src="js/datos.js" data-scripts="js/markdown.js js/github.js js/conocimiento.js js/mapa-edicion.js módulo:js/chat.js"></script>
   <script src="js/agente.js"></script>
 </body>
 </html>

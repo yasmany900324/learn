@@ -8,7 +8,7 @@ Publicado con GitHub Pages. Para verlo en tu computadora, ábrelo con un servido
 
 ## Editor (agregar y modificar contenido desde la página)
 
-`editor.html` tiene formularios para crear, editar y eliminar cursos, temas y apuntes. Cada vez que guardas, la página hace **un commit en GitHub** usando la API, y GitHub Pages publica el cambio en 1 o 2 minutos.
+`editor.html` tiene formularios para crear, editar y eliminar cursos. Los temas y sus apuntes se editan desde el propio mapa (`conocimiento.html`): con el token conectado aparece el botón «✎ Editar mapa», que permite crear temas, editarlos en el panel lateral, conectarlos (Shift + arrastrar o clic derecho → «Conectar con…»), moverlos de submapa y eliminarlos. Cada vez que guardas, la página hace **un commit en GitHub** usando la API, y GitHub Pages publica el cambio en 1 o 2 minutos.
 
 Necesita un token de GitHub, que se guarda **solo en tu navegador** (nunca en el código):
 
@@ -30,7 +30,7 @@ Los datos están en `data/cursos.json`. Copia uno de los cursos, pégalo al fina
 ### Cómo agregar un tema
 
 1. Escribe tus apuntes en un archivo Markdown dentro de `conocimiento/` (por ejemplo `conocimiento/flexbox.md`).
-2. Agrega el tema en `data/temas.json` (o usa el editor) con su `id`, `titulo`, `curso`, `etiquetas`, `conexiones` (los temas con los que se une) y `archivo`.
+2. Agrega el tema en `data/temas.json` (o usa el modo edición del mapa) con su `id`, `titulo`, `curso`, `etiquetas`, `conexiones` (los temas con los que se une) y `archivo`.
 
 Los apuntes se cargan con `fetch`, así que la página tiene que abrirse desde un servidor: GitHub Pages, o en tu computadora con una extensión como Live Server de VS Code. Con doble clic sobre el archivo no se cargan.
 
@@ -44,12 +44,13 @@ La primera vez que preguntas, la página te pide una clave de API de Anthropic (
 index.html        Lista de cursos con buscador y filtros
 curso.html        Detalle de un curso (secciones, progreso y apuntes)
 css/estilos.css   Estilos (incluye modo oscuro automático)
-editor.html       Editor de cursos, temas y apuntes (guarda con commits)
+editor.html       Editor de cursos (guarda con commits)
 data/cursos.json  Los datos de tus cursos
 data/temas.json   Los temas del mapa y cómo se conectan
 js/datos.js       Carga los JSON y luego los scripts de cada página
 js/github.js      Lectura y commits con la API de GitHub
 js/editor.js      Lógica del editor
+js/mapa-edicion.js  Modo edición del mapa (temas y apuntes)
 js/vendor/        SDK de Anthropic guardado en el repo (no depende de terceros)
 js/comun.js       Funciones compartidas
 js/inicio.js      Lógica de la página de inicio

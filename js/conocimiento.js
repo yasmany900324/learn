@@ -11,12 +11,14 @@ const PALETA = ["#a685ff", "#4fd1c5", "#f6ad55", "#f687b3", "#68d391", "#63b3ed"
 const ZOOM_ENTRAR = 2.5; // al acercarse más que esto sobre un nodo con submapa, se entra
 const ZOOM_SALIR = 0.45; // al alejarse más que esto dentro de un submapa, se sube un nivel
 
+// Modo edición (js/mapa-edicion.js). Mientras no esté cargado, vale null.
+let Edicion = null;
+
 // ---------- Datos ----------
-const cursoPorId = Object.fromEntries(CURSOS.map((c) => [c.id, c]));
-const idsCurso = [...new Set(TEMAS.map((t) => t.curso || "otros"))];
+// Se recalculan con recalcularDatos() cuando el modo edición cambia TEMAS o CURSOS.
+let cursoPorId, idsCurso, temaPorId;
 const colorDe = (t) => PALETA[idsCurso.indexOf(t.curso || "otros") % PALETA.length];
 
-const temaPorId = Object.fromEntries(TEMAS.map((t) => [t.id, t]));
 // Nivel de un tema: el id de su padre, o null si está en el mapa principal (o su padre ya no existe).
 const nivelDe = (t) => (t?.padre && temaPorId[t.padre] && t.padre !== t.id ? t.padre : null);
 const hijosDe = (id) => TEMAS.filter((t) => nivelDe(t) === id);
@@ -29,17 +31,24 @@ function rutaHasta(id) {
 }
 
 // Todas las conexiones (para "Relacionados" y el chat, aunque estén en otro nivel).
-const enlacesTodos = [];
-const vistos = new Set();
-TEMAS.forEach((t) =>
-  (t.conexiones || []).forEach((otro) => {
-    const clave = [t.id, otro].sort().join("|");
-    if (temaPorId[otro] && !vistos.has(clave)) {
-      vistos.add(clave);
-      enlacesTodos.push({ a: t.id, b: otro });
-    }
-  })
-);
+let enlacesTodos = [];
+function recalcularDatos() {
+  cursoPorId = Object.fromEntries(CURSOS.map((c) => [c.id, c]));
+  idsCurso = [...new Set(TEMAS.map((t) => t.curso || "otros"))];
+  temaPorId = Object.fromEntries(TEMAS.map((t) => [t.id, t]));
+  enlacesTodos = [];
+  const vistos = new Set();
+  TEMAS.forEach((t) =>
+    (t.conexiones || []).forEach((otro) => {
+      const clave = [t.id, otro].sort().join("|");
+      if (temaPorId[otro] && otro !== t.id && !vistos.has(clave)) {
+        vistos.add(clave);
+        enlacesTodos.push({ a: t.id, b: otro });
+      }
+    })
+  );
+}
+recalcularDatos();
 const vecinos = (id) =>
   enlacesTodos.flatMap((e) => (e.a === id ? [e.b] : e.b === id ? [e.a] : []));
 
@@ -64,7 +73,10 @@ let nodos = [];
 let nodoPorId = {};
 let enlaces = [];
 
-function construirNivel(id) {
+// mantenerPosiciones: al redibujar el mismo nivel (por ejemplo, después de guardar
+// en modo edición), los nodos que ya estaban se quedan donde estaban.
+function construirNivel(id, mantenerPosiciones = false) {
+  const antes = mantenerPosiciones && id === nivel ? nodoPorId : {};
   nivel = id;
   capaEnlaces.replaceChildren();
   capaNodos.replaceChildren();
@@ -78,7 +90,13 @@ function construirNivel(id) {
   nodos = visibles.map((t, i) => {
     const ang = (i / visibles.length) * Math.PI * 2;
     const radio = visibles.length > 1 ? 220 : 0;
-    return { tema: t, x: Math.cos(ang) * radio, y: Math.sin(ang) * radio, vx: 0, vy: 0, r: 16 + grado(t.id) * 4, hijos: hijosDe(t.id).length };
+    const previo = antes[t.id] || Edicion?.posicionNueva(t.id);
+    return {
+      tema: t,
+      x: previo ? previo.x : Math.cos(ang) * radio,
+      y: previo ? previo.y : Math.sin(ang) * radio,
+      vx: 0, vy: 0, r: 16 + grado(t.id) * 4, hijos: hijosDe(t.id).length,
+    };
   });
   nodoPorId = Object.fromEntries(nodos.map((n) => [n.tema.id, n]));
 
@@ -89,7 +107,7 @@ function construirNivel(id) {
   });
   nodos.forEach(dibujarNodo);
 
-  energia = 1;
+  energia = mantenerPosiciones ? 0.3 : 1;
   pintarMigas();
   document.getElementById("buscar").dispatchEvent(new Event("input"));
 
@@ -139,7 +157,10 @@ function dibujarNodo(n) {
   g.addEventListener("dblclick", () => n.hijos && irA(n.tema.id, "entrar"));
   g.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" || ev.key === " ") abrirTema(n.tema.id);
+    else Edicion?.teclaNodo(ev, n);
   });
+  // Menú con las acciones de edición (solo en modo edición).
+  g.addEventListener("contextmenu", (ev) => Edicion?.menuNodo(ev, n));
 }
 
 function resaltar(id) {
@@ -238,12 +259,15 @@ function aMundo(ev) {
 
 function empezarArrastre(ev, n) {
   ev.stopPropagation();
+  if (ev.button !== 0) return;
+  if (Edicion?.empezarConexion(ev, n)) return; // Shift + arrastrar: conectar dos temas
   arrastrado = n;
   seMovio = false;
   svg.setPointerCapture(ev.pointerId);
 }
 
 svg.addEventListener("pointerdown", (ev) => {
+  if (ev.button !== 0) return;
   moviendoFondo = { x: ev.clientX - vista.x, y: ev.clientY - vista.y };
   svg.setPointerCapture(ev.pointerId);
 });
@@ -262,7 +286,7 @@ svg.addEventListener("pointermove", (ev) => {
 });
 
 svg.addEventListener("pointerup", () => {
-  if (arrastrado && !seMovio) abrirTema(arrastrado.tema.id);
+  if (arrastrado && !seMovio) Edicion?.clicEnNodo(arrastrado) || abrirTema(arrastrado.tema.id);
   arrastrado = null;
   moviendoFondo = null;
 });
@@ -374,12 +398,17 @@ async function irA(destino, modo = "directo") {
 
 // ---------- Leyenda y buscador ----------
 const leyenda = document.getElementById("leyenda");
-idsCurso.forEach((id, i) => {
-  const item = document.createElement("span");
-  item.innerHTML = `<i style="background:${PALETA[i % PALETA.length]}"></i>`;
-  item.append(traducido(cursoPorId[id], "titulo") || traducir("mapa.otros"));
-  leyenda.append(item);
-});
+function pintarLeyenda() {
+  leyenda.replaceChildren(
+    ...idsCurso.map((id, i) => {
+      const item = document.createElement("span");
+      item.innerHTML = `<i style="background:${PALETA[i % PALETA.length]}"></i>`;
+      item.append(traducido(cursoPorId[id], "titulo") || traducir("mapa.otros"));
+      return item;
+    })
+  );
+}
+pintarLeyenda();
 
 // Un nodo queda encendido si coincide él o algún tema de su submapa.
 const textoDe = (t) =>
@@ -501,7 +530,6 @@ async function abrirTema(id) {
     ...(traducido(t, "etiquetas") || []).map((e) => Object.assign(document.createElement("span"), { textContent: e }))
   );
 
-  document.getElementById("editar-tema").href = `editor.html#tema=${encodeURIComponent(id)}`;
   const verSubmapa = document.getElementById("ver-submapa");
   const cuantos = hijosDe(id).length;
   verSubmapa.hidden = !cuantos;
@@ -521,12 +549,20 @@ async function abrirTema(id) {
   contenido.innerHTML = `<h2>${escapar(traducido(t, "titulo"))}</h2><p class="ayuda">${traducir("mapa.cargando")}</p>`;
   restaurarPanel();
 
+  Edicion?.alAbrirTema(t);
+
   try {
     // En inglés se usan los apuntes en inglés si existen; si no, los originales.
-    let res = IDIOMA === "en" && t.archivoEn ? await fetch(t.archivoEn).catch(() => null) : null;
-    if (!res?.ok) res = await fetch(t.archivo);
-    if (!res.ok) throw new Error(res.status);
-    apuntesAbiertos = await res.text();
+    // En modo edición se leen de GitHub (lo publicado tarda 1 o 2 minutos en actualizarse).
+    const leer = async (ruta) => {
+      const fresco = await Edicion?.leerApuntes(ruta);
+      if (typeof fresco === "string") return fresco;
+      const res = await fetch(ruta);
+      if (!res.ok) throw new Error(res.status);
+      return res.text();
+    };
+    let texto = IDIOMA === "en" && t.archivoEn ? await leer(t.archivoEn).catch(() => null) : null;
+    apuntesAbiertos = texto ?? (await leer(t.archivo));
     if (temaAbierto !== t) return;
     const html = markdownAHtml(apuntesAbiertos);
     // Si el .md empieza con "# Título", se usa ese título en el panel.
@@ -571,7 +607,7 @@ function cerrarPanel() {
 
 document.getElementById("cerrar").addEventListener("click", cerrarPanel);
 // Escape minimiza (no se pierde nada).
-document.addEventListener("keydown", (ev) => ev.key === "Escape" && minimizarPanel());
+document.addEventListener("keydown", (ev) => ev.key === "Escape" && !Edicion?.ocupado() && minimizarPanel());
 
 // Lo usa el chat para saber de qué tema se habla.
 window.temaActual = () =>

@@ -58,7 +58,7 @@
   background: linear-gradient(135deg, #5624d0, #8b3dff);
   color: #fff;
 }
-.agente-titulo { flex: 1; font-size: 0.98rem; }
+.agente-titulo { flex: 1; min-width: 0; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agente-cabecera .agente-enlace { color: #fff; opacity: 0.85; }
 .agente-x {
   border: 0; background: transparent; color: #fff; cursor: pointer;
@@ -242,3 +242,18 @@
 .agente .boton-dictado:hover { background: var(--agente-claro); }
 .agente .boton-dictado.grabando { background: #b42318; border-color: #b42318; color: #fff; animation: agente-latido 1.2s infinite; }
 @keyframes agente-latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); } 50% { box-shadow: 0 0 0 6px rgba(180, 35, 24, 0); } }
+
+/* Selector de modelo y costo de cada mensaje */
+.agente-modelo {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.agente-modelo option { color: #1c1d1f; }
+.agente-msj-costo { align-self: flex-end; padding: 0 4px; font-size: 0.75rem; color: var(--agente-suave); }
+.agente-msj-costo.caro { color: #b54708; font-weight: 600; }
