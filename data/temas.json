@@ -317,7 +317,9 @@
       "conformidad",
       "nivel A"
     ],
-    "conexiones": [],
+    "conexiones": [
+      "nivel-aa"
+    ],
     "archivo": "conocimiento/nivel-a.md",
     "padre": "niveles-de-conformidad",
     "tituloEn": "Level A",
@@ -339,7 +341,9 @@
       "conformidad",
       "nivel AA"
     ],
-    "conexiones": [],
+    "conexiones": [
+      "nivel-aaa"
+    ],
     "archivo": "conocimiento/nivel-aa.md",
     "padre": "niveles-de-conformidad",
     "tituloEn": "Level AA",
