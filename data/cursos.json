@@ -16,6 +16,12 @@
     "descripcionEn": "Web accessibility means designing and building websites that everyone can use, including people with visual, auditory, motor or cognitive disabilities. This course introduces the W3C Web Content Accessibility Guidelines (WCAG) 2.2: its four principles (perceivable, operable, understandable and robust), the A, AA and AAA conformance levels, and the new success criteria added in version 2.2.",
     "seccionesEn": [
       "Introduction"
+    ],
+    "subtitulos": [
+      "Qué es la accesibilidad web y qué son las WCAG"
+    ],
+    "subtitulosEn": [
+      "What web accessibility is and what WCAG are"
     ]
   }
 ]

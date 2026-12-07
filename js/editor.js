@@ -256,7 +256,14 @@ function abrirCurso(id) {
   f.carpeta.value = c.carpeta || "";
   f.descripcion.value = c.descripcion || "";
   const en = c.seccionesEn || [];
-  secciones = (c.secciones || []).map((es, i) => ({ es, en: en[i] && en[i] !== es ? en[i] : "" }));
+  const subs = c.subtitulos || [];
+  const subsEn = c.subtitulosEn || [];
+  secciones = (c.secciones || []).map((es, i) => ({
+    es,
+    en: en[i] && en[i] !== es ? en[i] : "",
+    sub: subs[i] || "",
+    subEn: subsEn[i] && subsEn[i] !== subs[i] ? subsEn[i] : "",
+  }));
   pintarSecciones();
   f.tituloEn.value = c.tituloEn || "";
   f.categoriaEn.value = c.categoriaEn || "";
@@ -288,6 +295,9 @@ $("form-curso").addEventListener("submit", async (ev) => {
     descripcionEn: f.descripcionEn.value.trim() || undefined,
     // Si una sección no tiene nombre en inglés, se usa el español
     seccionesEn: secciones.some((s) => s.en) ? secciones.map((s) => s.en || s.es) : undefined,
+    // Subtítulos de las secciones (opcionales)
+    subtitulos: secciones.some((s) => s.sub) ? secciones.map((s) => s.sub || "") : undefined,
+    subtitulosEn: secciones.some((s) => s.subEn) ? secciones.map((s) => s.subEn || s.sub || "") : undefined,
   };
   const nuevos = esNuevo ? [...cursos, curso] : cursos.map((c) => (c.id === id ? curso : c));
   await guardar(
@@ -309,7 +319,7 @@ $("eliminar-curso").addEventListener("click", async () => {
 });
 
 // ---------- Secciones del curso (tarjetas + modal) ----------
-let secciones = []; // [{ es, en }]
+let secciones = []; // [{ es, en, sub, subEn }]
 let seccionEditando = -1; // índice de la sección en edición, -1 si es nueva
 
 function pintarSecciones() {
@@ -322,6 +332,7 @@ function pintarSecciones() {
       const textos = document.createElement("div");
       textos.className = "textos-seccion";
       textos.append(Object.assign(document.createElement("strong"), { textContent: s.es }));
+      if (s.sub) textos.append(Object.assign(document.createElement("small"), { textContent: s.sub }));
       if (s.en) textos.append(Object.assign(document.createElement("small"), { textContent: s.en, lang: "en" }));
       const editar = botonSeccion("✎", "editor.editar-seccion", () => abrirModalSeccion(i));
       const eliminar = botonSeccion("✕", "editor.eliminar-seccion", () => eliminarSeccion(i));
@@ -342,10 +353,12 @@ function botonSeccion(icono, clave, accion) {
 function abrirModalSeccion(i) {
   seccionEditando = i;
   const f = $("form-seccion");
-  const s = secciones[i] || { es: "", en: "" };
+  const s = secciones[i] || { es: "", en: "", sub: "", subEn: "" };
   $("modal-seccion-titulo").textContent = traducir(i >= 0 ? "editor.editar-seccion" : "editor.nueva-seccion");
   f.titulo.value = s.es;
   f.tituloEn.value = s.en;
+  f.subtitulo.value = s.sub || "";
+  f.subtituloEn.value = s.subEn || "";
   mostrarModal($("modal-seccion"));
   f.titulo.focus();
 }
@@ -363,7 +376,12 @@ $("cancelar-seccion").addEventListener("click", cerrarModal);
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = ev.target;
-  const s = { es: f.titulo.value.trim(), en: f.tituloEn.value.trim() };
+  const s = {
+    es: f.titulo.value.trim(),
+    en: f.tituloEn.value.trim(),
+    sub: f.subtitulo.value.trim(),
+    subEn: f.subtituloEn.value.trim(),
+  };
   if (!s.es) return;
   if (seccionEditando >= 0) secciones[seccionEditando] = s;
   else secciones.push(s);

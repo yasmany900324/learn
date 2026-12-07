@@ -40,7 +40,9 @@ function iniciar(curso) {
   let hechas = leerHechas(curso.id);
 
   (curso.secciones || []).forEach((nombre, i) => {
-    const li = crear("li");
+    const titulo = (IDIOMA === "en" && curso.seccionesEn?.[i]) || nombre;
+    const subtitulo = (IDIOMA === "en" && curso.subtitulosEn?.[i]) || curso.subtitulos?.[i];
+    const li = crear("li", "seccion-tarjeta");
     const label = crear("label");
     const check = document.createElement("input");
     check.type = "checkbox";
@@ -50,7 +52,11 @@ function iniciar(curso) {
       guardarHechas(curso.id, hechas);
       actualizarProgreso();
     });
-    label.append(check, crear("span", "", (IDIOMA === "en" && curso.seccionesEn?.[i]) || nombre));
+    // Tarjeta: título y, si hay, subtítulo
+    const textos = crear("span", "seccion-textos");
+    textos.append(crear("strong", "seccion-titulo", titulo));
+    if (subtitulo) textos.append(crear("span", "seccion-subtitulo", subtitulo));
+    label.append(check, textos);
     li.append(label);
     lista.append(li);
   });
