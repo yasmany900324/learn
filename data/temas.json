@@ -163,6 +163,94 @@
     "archivoEn": "conocimiento/en/flexbox.md"
   },
   {
+    "id": "w3c",
+    "titulo": "W3C",
+    "tituloEn": "W3C",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "estándares",
+      "web",
+      "organización"
+    ],
+    "etiquetasEn": [
+      "standards",
+      "web",
+      "organization"
+    ],
+    "conexiones": [
+      "html",
+      "css",
+      "svg",
+      "wcag",
+      "wai-aria",
+      "dom"
+    ],
+    "archivo": "conocimiento/w3c.md",
+    "archivoEn": "conocimiento/en/w3c.md"
+  },
+  {
+    "id": "css",
+    "titulo": "CSS",
+    "tituloEn": "CSS",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "css",
+      "estilos",
+      "estándares"
+    ],
+    "etiquetasEn": [
+      "css",
+      "styles",
+      "standards"
+    ],
+    "conexiones": [
+      "flexbox"
+    ],
+    "archivo": "conocimiento/css.md",
+    "archivoEn": "conocimiento/en/css.md"
+  },
+  {
+    "id": "svg",
+    "titulo": "SVG",
+    "tituloEn": "SVG",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "gráficos",
+      "vectores",
+      "estándares"
+    ],
+    "etiquetasEn": [
+      "graphics",
+      "vectors",
+      "standards"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/svg.md",
+    "archivoEn": "conocimiento/en/svg.md"
+  },
+  {
+    "id": "wai-aria",
+    "titulo": "WAI-ARIA",
+    "tituloEn": "WAI-ARIA",
+    "curso": "html-css-desde-cero",
+    "etiquetas": [
+      "accesibilidad",
+      "aria",
+      "a11y"
+    ],
+    "etiquetasEn": [
+      "accessibility",
+      "aria",
+      "a11y"
+    ],
+    "conexiones": [
+      "html",
+      "wcag"
+    ],
+    "archivo": "conocimiento/wai-aria.md",
+    "archivoEn": "conocimiento/en/wai-aria.md"
+  },
+  {
     "id": "wcag",
     "titulo": "WCAG",
     "tituloEn": "WCAG",
