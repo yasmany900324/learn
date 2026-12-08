@@ -964,5 +964,59 @@
       "input"
     ],
     "archivoEn": "conocimiento/en/puntero-mejorado.md"
+  },
+  {
+    "id": "lectura-y-comprension",
+    "titulo": "Lectura y comprensión",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "lectura",
+      "lenguaje claro",
+      "glosario"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/lectura-y-comprension.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Reading and understanding",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "reading",
+      "plain language",
+      "glossary"
+    ],
+    "archivoEn": "conocimiento/en/lectura-y-comprension.md"
+  },
+  {
+    "id": "ayuda-y-prevencion-de-errores",
+    "titulo": "Ayuda y prevención de errores",
+    "curso": "introduction-to-web-accessibility-wcag-2-2",
+    "etiquetas": [
+      "accesibilidad",
+      "wcag",
+      "nivel AAA",
+      "ayuda",
+      "errores",
+      "formularios",
+      "autenticación"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/ayuda-y-prevencion-de-errores.md",
+    "padre": "nivel-aaa",
+    "tituloEn": "Help and error prevention",
+    "etiquetasEn": [
+      "accessibility",
+      "wcag",
+      "level AAA",
+      "help",
+      "errors",
+      "forms",
+      "authentication"
+    ],
+    "archivoEn": "conocimiento/en/ayuda-y-prevencion-de-errores.md"
   }
 ]
