@@ -259,7 +259,7 @@ function aMundo(ev) {
 
 function empezarArrastre(ev, n) {
   ev.stopPropagation();
-  if (ev.button !== 0) return;
+  if (ev.button !== 0 || pellizco) return;
   if (Edicion?.empezarConexion(ev, n)) return; // Shift + arrastrar: conectar dos temas
   arrastrado = n;
   seMovio = false;
@@ -267,12 +267,49 @@ function empezarArrastre(ev, n) {
 }
 
 svg.addEventListener("pointerdown", (ev) => {
-  if (ev.button !== 0) return;
+  if (ev.button !== 0 || pellizco) return;
   moviendoFondo = { x: ev.clientX - vista.x, y: ev.clientY - vista.y };
   svg.setPointerCapture(ev.pointerId);
 });
 
+// Pellizco con dos dedos (móvil). Se escucha en captura para enterarse también
+// de los dedos que caen sobre un nodo, que cortan la propagación.
+const dedos = new Map(); // pointerId -> { x, y }
+let pellizco = null; // { d, k, mundo, hecho }
+
+function centroYDistancia() {
+  const [a, b] = [...dedos.values()];
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+}
+
+svg.addEventListener(
+  "pointerdown",
+  (ev) => {
+    if (ev.pointerType !== "touch") return;
+    dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (dedos.size !== 2) return;
+    svg.setPointerCapture(ev.pointerId);
+    arrastrado = null; // el primer dedo deja de arrastrar o mover el fondo
+    moviendoFondo = null;
+    const c = centroYDistancia();
+    pellizco = { d: c.d, k: vista.k, mundo: aMundo({ clientX: c.x, clientY: c.y }), hecho: false };
+  },
+  true
+);
+
 svg.addEventListener("pointermove", (ev) => {
+  if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  if (pellizco) {
+    if (dedos.size < 2 || pellizco.hecho || transicion) return;
+    const c = centroYDistancia();
+    const k = Math.min(4, Math.max(0.3, (pellizco.k * c.d) / pellizco.d));
+    const acercando = k > vista.k;
+    vista.k = k;
+    vista.x = c.x - pellizco.mundo.x * k; // el punto entre los dedos sigue debajo de ellos
+    vista.y = c.y - pellizco.mundo.y * k;
+    if (cambiarNivelPorZoom(acercando, { clientX: c.x, clientY: c.y })) pellizco.hecho = true;
+    return;
+  }
   if (arrastrado) {
     const p = aMundo(ev);
     if (Math.hypot(p.x - arrastrado.x, p.y - arrastrado.y) > 2) seMovio = true;
@@ -285,11 +322,30 @@ svg.addEventListener("pointermove", (ev) => {
   }
 });
 
-svg.addEventListener("pointerup", () => {
-  if (arrastrado && !seMovio) Edicion?.clicEnNodo(arrastrado) || abrirTema(arrastrado.tema.id);
+function soltarPuntero(ev) {
+  dedos.delete(ev.pointerId);
+  if (pellizco) {
+    if (dedos.size === 0) pellizco = null; // no abrir temas ni mover hasta levantar ambos dedos
+    return;
+  }
+  if (ev.type === "pointerup" && arrastrado && !seMovio)
+    Edicion?.clicEnNodo(arrastrado) || abrirTema(arrastrado.tema.id);
   arrastrado = null;
   moviendoFondo = null;
-});
+}
+svg.addEventListener("pointerup", soltarPuntero);
+svg.addEventListener("pointercancel", soltarPuntero);
+
+// Entra al submapa o sube un nivel si el zoom pasó el umbral. Devuelve true si cambió.
+function cambiarNivelPorZoom(acercando, punto) {
+  if (acercando && vista.k >= ZOOM_ENTRAR) {
+    const destino = nodoConSubmapaCerca(punto);
+    if (destino) return irA(destino.tema.id, "entrar"), true;
+  } else if (!acercando && vista.k <= ZOOM_SALIR && nivel) {
+    return irA(nivelDe(temaPorId[nivel]), "salir"), true;
+  }
+  return false;
+}
 
 svg.addEventListener(
   "wheel",
@@ -301,13 +357,7 @@ svg.addEventListener(
     vista.x = ev.clientX - ((ev.clientX - vista.x) * k) / vista.k;
     vista.y = ev.clientY - ((ev.clientY - vista.y) * k) / vista.k;
     vista.k = k;
-
-    if (ev.deltaY < 0 && vista.k >= ZOOM_ENTRAR) {
-      const destino = nodoConSubmapaCerca(ev);
-      if (destino) irA(destino.tema.id, "entrar");
-    } else if (ev.deltaY > 0 && vista.k <= ZOOM_SALIR && nivel) {
-      irA(nivelDe(temaPorId[nivel]), "salir");
-    }
+    cambiarNivelPorZoom(ev.deltaY < 0, ev);
   },
   { passive: false }
 );
