@@ -252,6 +252,7 @@ const vista = { x: innerWidth / 2, y: innerHeight / 2, k: 1 };
 let arrastrado = null;
 let moviendoFondo = null;
 let seMovio = false;
+let inicioArrastre = null; // dónde empezó el toque, para distinguir un toque de un arrastre
 
 function aMundo(ev) {
   return { x: (ev.clientX - vista.x) / vista.k, y: (ev.clientY - vista.y) / vista.k };
@@ -263,6 +264,8 @@ function empezarArrastre(ev, n) {
   if (Edicion?.empezarConexion(ev, n)) return; // Shift + arrastrar: conectar dos temas
   arrastrado = n;
   seMovio = false;
+  // Un dedo siempre tiembla un poco: hasta pasar este margen (en píxeles de pantalla) cuenta como toque.
+  inicioArrastre = { x: ev.clientX, y: ev.clientY, margen: ev.pointerType === "touch" ? 10 : 4 };
   svg.setPointerCapture(ev.pointerId);
 }
 
@@ -311,8 +314,9 @@ svg.addEventListener("pointermove", (ev) => {
     return;
   }
   if (arrastrado) {
+    if (!seMovio && Math.hypot(ev.clientX - inicioArrastre.x, ev.clientY - inicioArrastre.y) <= inicioArrastre.margen) return;
+    seMovio = true;
     const p = aMundo(ev);
-    if (Math.hypot(p.x - arrastrado.x, p.y - arrastrado.y) > 2) seMovio = true;
     arrastrado.x = p.x;
     arrastrado.y = p.y;
     energia = Math.max(energia, 0.3);
@@ -391,11 +395,11 @@ function animar(ms, alPaso) {
 }
 
 // Centra la cámara en el punto (cx, cy) del mundo con zoom k.
-// centroX: punto de la pantalla donde queda (por defecto, el centro).
-function centrarEn(cx, cy, k, centroX = innerWidth / 2) {
+// centroX, centroY: punto de la pantalla donde queda (por defecto, el centro).
+function centrarEn(cx, cy, k, centroX = innerWidth / 2, centroY = innerHeight / 2) {
   vista.k = k;
   vista.x = centroX - cx * k;
-  vista.y = innerHeight / 2 - cy * k;
+  vista.y = centroY - cy * k;
 }
 
 // modo: "entrar" (zoom hacia el nodo), "salir" (zoom hacia afuera) o "directo" (sin animación).
@@ -563,6 +567,20 @@ document.getElementById("buscar").addEventListener("focus", (ev) => {
 
 // ---------- Panel del tema ----------
 const panel = document.getElementById("panel");
+// En pantallas angostas el panel es una hoja que sube desde abajo (ver conocimiento.css).
+const enHoja = () => matchMedia("(max-width: 640px)").matches;
+
+// Con la hoja abierta, lleva el tema al centro del trozo de mapa que queda visible arriba.
+function enfocarSobreHoja(id) {
+  const n = nodoPorId[id];
+  if (!enHoja() || !n || transicion) return;
+  const arriba = document.querySelector(".barra-superior").getBoundingClientRect().bottom;
+  const centroY = (arriba + innerHeight - panel.offsetHeight) / 2;
+  const desde = { ...vista };
+  const c0 = { x: (innerWidth / 2 - desde.x) / desde.k, y: (centroY - desde.y) / desde.k };
+  const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 350;
+  animar(ms, (e) => centrarEn(c0.x + (n.x - c0.x) * e, c0.y + (n.y - c0.y) * e, desde.k, innerWidth / 2, centroY));
+}
 let temaAbierto = null;
 let apuntesAbiertos = "";
 
@@ -598,6 +616,7 @@ async function abrirTema(id) {
   const contenido = document.getElementById("panel-contenido");
   contenido.innerHTML = `<h2>${escapar(traducido(t, "titulo"))}</h2><p class="ayuda">${traducir("mapa.cargando")}</p>`;
   restaurarPanel();
+  if (nivelDe(t) === nivel) enfocarSobreHoja(id);
 
   Edicion?.alAbrirTema(t);
 
@@ -683,6 +702,7 @@ if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
 (() => {
   const tirador = document.getElementById("tirador");
   const CLAVE = "ancho-panel";
+  const CLAVE_ALTO = "alto-hoja"; // en móvil el borde de arriba cambia la altura de la hoja
   const MIN = 320;
   const max = () => Math.max(MIN, innerWidth * 0.9);
   const aplicar = (px) => {
@@ -690,9 +710,18 @@ if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
     panel.style.width = `${ancho}px`;
     return ancho;
   };
+  const aplicarAlto = (px) => {
+    const alto = Math.round(Math.min(innerHeight * 0.92, Math.max(innerHeight * 0.3, px)));
+    panel.style.setProperty("--alto-hoja", `${alto}px`);
+    return alto;
+  };
+  const orientar = () => tirador.setAttribute("aria-orientation", enHoja() ? "horizontal" : "vertical");
 
   const guardado = Number(localStorage.getItem(CLAVE));
   if (guardado) aplicar(guardado);
+  const altoGuardado = Number(localStorage.getItem(CLAVE_ALTO));
+  if (altoGuardado) aplicarAlto(altoGuardado);
+  orientar();
 
   tirador.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
@@ -701,31 +730,51 @@ if (location.hash) abrirTema(decodeURIComponent(location.hash.slice(1)));
   });
   tirador.addEventListener("pointermove", (ev) => {
     if (!panel.classList.contains("redimensionando")) return;
-    aplicar(innerWidth - ev.clientX);
+    if (enHoja()) aplicarAlto(innerHeight - ev.clientY);
+    else aplicar(innerWidth - ev.clientX);
   });
   const soltar = () => {
     if (!panel.classList.contains("redimensionando")) return;
     panel.classList.remove("redimensionando");
-    localStorage.setItem(CLAVE, parseInt(panel.style.width, 10));
+    if (enHoja()) {
+      if (panel.offsetHeight) localStorage.setItem(CLAVE_ALTO, panel.offsetHeight);
+      enfocarSobreHoja(temaAbierto?.id);
+    } else if (panel.style.width) localStorage.setItem(CLAVE, parseInt(panel.style.width, 10));
   };
   tirador.addEventListener("pointerup", soltar);
   tirador.addEventListener("pointercancel", soltar);
 
-  // Doble clic: vuelve al ancho normal.
+  // Doble clic: vuelve al tamaño normal.
   tirador.addEventListener("dblclick", () => {
-    panel.style.width = "";
-    localStorage.removeItem(CLAVE);
+    if (enHoja()) {
+      panel.style.removeProperty("--alto-hoja");
+      localStorage.removeItem(CLAVE_ALTO);
+    } else {
+      panel.style.width = "";
+      localStorage.removeItem(CLAVE);
+    }
   });
 
-  // Con el teclado: flechas izquierda/derecha.
+  // Con el teclado: flechas izquierda/derecha (o arriba/abajo en la hoja).
   tirador.addEventListener("keydown", (ev) => {
+    if (enHoja()) {
+      if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+      ev.preventDefault();
+      localStorage.setItem(CLAVE_ALTO, aplicarAlto(panel.offsetHeight + (ev.key === "ArrowUp" ? 40 : -40)));
+      return;
+    }
     if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
     ev.preventDefault();
     const ancho = aplicar(panel.offsetWidth + (ev.key === "ArrowLeft" ? 30 : -30));
     localStorage.setItem(CLAVE, ancho);
   });
 
-  addEventListener("resize", () => panel.style.width && aplicar(parseInt(panel.style.width, 10)));
+  addEventListener("resize", () => {
+    orientar();
+    if (panel.style.width) aplicar(parseInt(panel.style.width, 10));
+    const alto = Number(localStorage.getItem(CLAVE_ALTO));
+    if (alto) aplicarAlto(alto);
+  });
 })();
 
 // Abrir un tema al cambiar el #enlace de la URL (por ejemplo, con atrás/adelante).
