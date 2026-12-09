@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n-titulo="clase.titulo-pagina">Clase</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+  <link rel="stylesheet" href="css/clase.css" />
+</head>
+<body>
+  <header class="cabecera cabecera-clase">
+    <div class="contenedor">
+      <div data-selector-idioma></div>
+      <nav class="miga" id="miga" aria-label="Ubicación" data-i18n-aria-label="clase.ubicacion"></nav>
+      <h1 id="titulo" data-i18n="clase.titulo-pagina">Clase</h1>
+    </div>
+  </header>
+
+  <main class="contenedor" id="contenido">
+    <div class="disposicion-clase">
+      <article class="bloques" id="bloques"></article>
+
+      <aside class="lateral-clase">
+        <nav class="panel" aria-labelledby="titulo-seccion">
+          <h2 id="titulo-seccion"></h2>
+          <p class="progreso-texto" id="avance-seccion"></p>
+          <ul class="clases" id="clases-seccion"></ul>
+        </nav>
+      </aside>
+
+      <footer class="pie-clase">
+        <a class="anterior" id="anterior" hidden></a>
+        <div class="acciones-vista">
+          <button type="button" class="enlace" id="desmarcar" hidden data-i18n="clase.desmarcar">Marcar como no vista</button>
+          <button type="button" class="boton" id="marcar"></button>
+          <a class="boton" id="siguiente" hidden></a>
+        </div>
+        <p class="ayuda nota-vista" id="nota-vista"></p>
+      </footer>
+    </div>
+  </main>
+
+  <main class="contenedor" id="no-encontrada" hidden>
+    <section class="panel">
+      <h2 data-i18n="clase.no-encontrada">No encontré esa clase</h2>
+      <p><a href="index.html" data-i18n="curso.volver">Todos los cursos</a></p>
+    </section>
+  </main>
+
+  <script src="js/idioma.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/datos.js" data-scripts="js/comun.js js/clase.js"></script>
+  <script src="js/agente.js"></script>
+</body>
+</html>

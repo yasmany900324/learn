@@ -125,6 +125,7 @@
           <ol class="tarjetas-secciones" id="tarjetas-secciones"></ol>
           <button type="button" class="agregar-seccion" id="agregar-seccion" data-i18n="editor.agregar-seccion">+ Agregar sección</button>
           <small class="ayuda" data-i18n="editor.secciones-ayuda-orden">Arrastra ⋮⋮ para cambiar el orden (o usa las flechas del teclado sobre él). Se guarda al pulsar «Guardar en GitHub».</small>
+          <small class="ayuda" data-i18n="editor.secciones-ayuda-clases">Pulsa ▸ en una sección para ver y agregar sus clases.</small>
         </section>
       </form>
 
@@ -165,13 +166,49 @@
           <label><span data-i18n="editor.campo-subtitulo-seccion-en">Subtítulo (opcional)</span> <input name="subtituloEn" lang="en" /></label>
           <small class="ayuda" data-i18n="editor.seccion-en-ayuda">Si dejas un campo vacío, se muestra el texto en español.</small>
         </div>
-        <label>
+        <label id="campo-progreso-seccion">
           <span data-i18n="editor.campo-progreso-seccion">Progreso (%)</span>
           <input name="progreso" inputmode="decimal" autocomplete="off" aria-describedby="ayuda-progreso" />
           <small id="ayuda-progreso" data-i18n="editor.progreso-ayuda">Un número de 0 a 100. Puede llevar decimales con coma, por ejemplo 45,5.</small>
         </label>
+        <p class="ayuda nota-progreso" id="nota-progreso-clases" hidden></p>
         <div class="modal-acciones">
           <button type="button" class="boton boton-secundario" id="cancelar-seccion" data-i18n="editor.cancelar">Cancelar</button>
+          <button type="submit" class="boton" data-i18n="editor.aceptar">Aceptar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal para agregar o editar una clase: título y bloques (video, presentación, texto) -->
+    <dialog class="modal modal-ancho" id="modal-clase" aria-labelledby="modal-clase-titulo">
+      <form class="modal-form" id="form-clase" novalidate>
+        <h2 id="modal-clase-titulo" data-i18n="editor.nueva-clase">Nueva clase</h2>
+        <div class="pestanas-idioma" role="tablist" aria-label="Idioma" data-i18n-aria-label="editor.idioma-textos">
+          <button type="button" class="pestana-idioma" role="tab" id="tab-clase-es" aria-controls="panel-clase-es" aria-selected="true" lang="es">Español</button>
+          <button type="button" class="pestana-idioma" role="tab" id="tab-clase-en" aria-controls="panel-clase-en" aria-selected="false" tabindex="-1" lang="en">English</button>
+        </div>
+        <div class="panel-idioma" role="tabpanel" id="panel-clase-es" aria-labelledby="tab-clase-es">
+          <label><span data-i18n="editor.campo-titulo-clase">Título de la clase</span> <input name="titulo" required /></label>
+        </div>
+        <div class="panel-idioma" role="tabpanel" id="panel-clase-en" aria-labelledby="tab-clase-en" hidden>
+          <label><span data-i18n="editor.campo-titulo-clase-en">Título (opcional)</span> <input name="tituloEn" lang="en" /></label>
+          <small class="ayuda" data-i18n="editor.clase-en-ayuda">Los textos y diapositivas de abajo también se escriben en inglés en esta pestaña. Si dejas uno vacío, se muestra el español.</small>
+        </div>
+
+        <div class="cabecera-bloques">
+          <h3 class="titulo-bloque" data-i18n="editor.contenido-clase">Contenido · se muestra en este orden</h3>
+        </div>
+        <ol class="bloques-clase" id="bloques-clase"></ol>
+        <p class="ayuda sin-bloques" id="sin-bloques" data-i18n="editor.sin-bloques">Agrega uno o varios bloques. Puedes combinarlos como quieras.</p>
+        <div class="agregar-bloques" role="group" aria-label="Agregar bloque" data-i18n-aria-label="editor.agregar-bloque">
+          <button type="button" class="agregar-bloque" data-tipo="video"><span class="glifo" aria-hidden="true">▶</span> <span data-i18n="editor.mas-video">Video</span></button>
+          <button type="button" class="agregar-bloque" data-tipo="presentacion"><span class="glifo" aria-hidden="true">▦</span> <span data-i18n="editor.mas-presentacion">Presentación</span></button>
+          <button type="button" class="agregar-bloque" data-tipo="texto"><span class="glifo" aria-hidden="true">¶</span> <span data-i18n="editor.mas-texto">Texto</span></button>
+        </div>
+
+        <label class="casilla"><input type="checkbox" name="vista" /> <span data-i18n="editor.clase-vista">Ya vi esta clase</span></label>
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" id="cancelar-clase" data-i18n="editor.cancelar">Cancelar</button>
           <button type="submit" class="boton" data-i18n="editor.aceptar">Aceptar</button>
         </div>
       </form>

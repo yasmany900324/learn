@@ -29,7 +29,7 @@ const slug = (t) =>
 // Pestañas Español / English de un formulario. En el HTML, cada pestaña tiene
 // id "tab-<prefijo>-<idioma>" y su panel "panel-<prefijo>-<idioma>".
 // Devuelve la función para mostrar un idioma: mostrar("es") o mostrar("en", true) para enfocarla.
-function pestanasIdioma(formulario, prefijo, idiomas = ["es", "en"]) {
+function pestanasIdioma(formulario, prefijo, idiomas = ["es", "en"], alCambiar) {
   const pestanas = idiomas.map((idioma) => ({ idioma, tab: $(`tab-${prefijo}-${idioma}`), panel: $(`panel-${prefijo}-${idioma}`) }));
 
   function mostrar(idioma, enfocar = false) {
@@ -40,6 +40,7 @@ function pestanasIdioma(formulario, prefijo, idiomas = ["es", "en"]) {
       p.panel.hidden = !activa;
       if (activa && enfocar) p.tab.focus();
     }
+    alCambiar?.(idioma);
   }
 
   pestanas.forEach((p, i) => {
@@ -295,7 +296,7 @@ function abrirCurso(id) {
   f.carpeta.value = c.carpeta || "";
   f.descripcion.value = c.descripcion || "";
   // Copia de las secciones: los cambios no se aplican hasta "Guardar en GitHub"
-  secciones = (c.secciones || []).map((s) => ({ ...s }));
+  secciones = structuredClone(c.secciones || []);
   pintarSecciones();
   f.tituloEn.value = c.tituloEn || "";
   f.categoriaEn.value = c.categoriaEn || "";
@@ -353,6 +354,7 @@ $("eliminar-curso").addEventListener("click", async () => {
 // ---------- Secciones del curso (tarjetas + modal) ----------
 // Cada sección: { id, titulo, tituloEn?, subtitulo?, subtituloEn?, progreso } (ver js/comun.js)
 let secciones = [];
+let arrastrandoSeccion = false;
 let seccionEditando = -1; // índice de la sección en edición, -1 si es nueva
 const mostrarIdiomaSeccion = pestanasIdioma($("form-seccion"), "seccion");
 
@@ -370,6 +372,21 @@ function limpiarSeccion(s) {
   const limpia = { ...s, id: s.id, titulo: s.titulo };
   for (const campo of ["tituloEn", "subtitulo", "subtituloEn"]) if (!s[campo]) delete limpia[campo];
   limpia.progreso = limitarProgreso(s.progreso);
+  if (s.clases?.length) limpia.clases = s.clases.map(limpiarClase);
+  else delete limpia.clases;
+  return limpia;
+}
+
+// Quita campos vacíos de una clase y de sus bloques.
+function limpiarClase(c) {
+  const limpia = { ...c };
+  if (!c.tituloEn) delete limpia.tituloEn;
+  if (!c.vista) delete limpia.vista;
+  limpia.bloques = (c.bloques || []).map((b) => {
+    const x = { ...b };
+    for (const [k, v] of Object.entries(x)) if (v === "" || v == null) delete x[k];
+    return x;
+  });
   return limpia;
 }
 
@@ -404,14 +421,17 @@ function tarjetaSeccion(s, i) {
   li.addEventListener("dragstart", (ev) => {
     ev.dataTransfer.effectAllowed = "move";
     ev.dataTransfer.setData("text/plain", String(i));
+    arrastrandoSeccion = true;
     li.classList.add("arrastrando");
   });
   li.addEventListener("dragend", () => {
     li.draggable = false;
+    arrastrandoSeccion = false;
     li.classList.remove("arrastrando");
     document.querySelectorAll(".soltar-antes, .soltar-despues").forEach((x) => x.classList.remove("soltar-antes", "soltar-despues"));
   });
   li.addEventListener("dragover", (ev) => {
+    if (!arrastrandoSeccion) return;
     ev.preventDefault();
     const caja = li.getBoundingClientRect();
     const antes = ev.clientY < caja.top + caja.height / 2;
@@ -420,6 +440,7 @@ function tarjetaSeccion(s, i) {
   });
   li.addEventListener("dragleave", () => li.classList.remove("soltar-antes", "soltar-despues"));
   li.addEventListener("drop", (ev) => {
+    if (!arrastrandoSeccion) return;
     ev.preventDefault();
     const desde = Number(ev.dataTransfer.getData("text/plain"));
     const caja = li.getBoundingClientRect();
@@ -433,10 +454,14 @@ function tarjetaSeccion(s, i) {
   textos.append(crear("strong", "", s.titulo));
   if (s.subtitulo) textos.append(crear("small", "", s.subtitulo));
   if (s.tituloEn) textos.append(Object.assign(crear("small", "texto-en", s.tituloEn), { lang: "en" }));
+  const nClases = s.clases?.length || 0;
+  textos.append(
+    crear("small", "resumen-clases", nClases ? traducir("editor.n-clases-calculado", { n: nClases }) : traducir("editor.sin-clases-manual"))
+  );
 
-  const valor = limitarProgreso(s.progreso);
+  const valor = progresoSeccion(s);
   const progreso = crear("div", "progreso-seccion");
-  progreso.title = traducir("editor.campo-progreso-seccion");
+  progreso.title = traducir(nClases ? "editor.progreso-calculado" : "editor.campo-progreso-seccion");
   const barra = crear("span", "mini-barra");
   const relleno = crear("i");
   relleno.style.width = `${valor}%`;
@@ -446,9 +471,340 @@ function tarjetaSeccion(s, i) {
   const editar = botonSeccion("✎", "editor.editar-seccion", () => abrirModalSeccion(i));
   const eliminar = botonSeccion("✕", "editor.eliminar-seccion", () => eliminarSeccion(i));
   eliminar.classList.add("peligro");
-  li.append(asa, numero, textos, progreso, editar, eliminar);
+
+  // Desplegar las clases de la sección
+  const abierta = seccionesAbiertas.has(s.id);
+  const desplegar = botonSeccion(abierta ? "▾" : "▸", abierta ? "editor.ocultar-clases" : "editor.ver-clases", () => {
+    if (seccionesAbiertas.has(s.id)) seccionesAbiertas.delete(s.id);
+    else seccionesAbiertas.add(s.id);
+    pintarSecciones();
+    $("tarjetas-secciones").children[i]?.querySelector(".boton-desplegar")?.focus();
+  });
+  desplegar.classList.add("boton-desplegar");
+  desplegar.setAttribute("aria-expanded", String(abierta));
+  li.append(asa, numero, textos, progreso, editar, eliminar, desplegar);
+  if (abierta) li.append(listaClases(s, i));
   return li;
 }
+
+// ---------- Clases de una sección (lista + modal) ----------
+const seccionesAbiertas = new Set(); // ids de las secciones desplegadas
+let claseEditando = null; // { seccion, indice } (indice -1 si es nueva)
+let bloquesEditando = [];
+let idiomaClase = "es";
+const mostrarIdiomaClase = pestanasIdioma($("form-clase"), "clase", ["es", "en"], (idioma) => {
+  idiomaClase = idioma;
+  pintarBloques();
+});
+
+function idClaseNueva(titulo) {
+  const usados = new Set(secciones.flatMap((s) => (s.clases || []).map((c) => c.id)));
+  const raiz = slug(titulo) || "clase";
+  let id = raiz;
+  for (let n = 2; usados.has(id); n++) id = `${raiz}-${n}`;
+  return id;
+}
+
+function listaClases(s, iSeccion) {
+  const ul = crear("ul", "clases-editor");
+  (s.clases || []).forEach((c, j) => ul.append(filaClase(s, iSeccion, c, j)));
+  const li = crear("li");
+  const agregar = Object.assign(document.createElement("button"), { type: "button", className: "agregar-clase", textContent: traducir("editor.agregar-clase") });
+  agregar.addEventListener("click", () => abrirModalClase(s, -1));
+  li.append(agregar);
+  ul.append(li);
+  return ul;
+}
+
+function filaClase(s, iSeccion, c, j) {
+  const li = crear("li", "fila-clase");
+  const total = s.clases.length;
+  const asa = Object.assign(document.createElement("button"), { type: "button", className: "asa-seccion", textContent: "⋮⋮" });
+  asa.title = traducir("editor.mover-seccion");
+  asa.setAttribute("aria-label", traducir("editor.mover-clase-aria", { titulo: c.titulo, n: j + 1, total }));
+  asa.addEventListener("keydown", (ev) => {
+    if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+    ev.preventDefault();
+    const destino = j + (ev.key === "ArrowUp" ? -1 : 1);
+    if (moverClase(s, j, destino))
+      $("tarjetas-secciones").children[iSeccion]?.querySelectorAll(".fila-clase .asa-seccion")[destino]?.focus();
+  });
+  asa.addEventListener("pointerdown", () => (li.draggable = true));
+  asa.addEventListener("pointerup", () => (li.draggable = false));
+  li.addEventListener("dragstart", (ev) => {
+    ev.stopPropagation();
+    ev.dataTransfer.effectAllowed = "move";
+    ev.dataTransfer.setData("application/x-clase", String(j));
+    arrastrandoClase = s;
+    li.classList.add("arrastrando");
+  });
+  li.addEventListener("dragend", (ev) => {
+    ev.stopPropagation();
+    li.draggable = false;
+    arrastrandoClase = null;
+    li.classList.remove("arrastrando");
+    document.querySelectorAll(".soltar-antes, .soltar-despues").forEach((x) => x.classList.remove("soltar-antes", "soltar-despues"));
+  });
+  li.addEventListener("dragover", (ev) => {
+    if (arrastrandoClase !== s) return; // solo dentro de la misma sección
+    ev.preventDefault();
+    ev.stopPropagation();
+    const caja = li.getBoundingClientRect();
+    const antes = ev.clientY < caja.top + caja.height / 2;
+    li.classList.toggle("soltar-antes", antes);
+    li.classList.toggle("soltar-despues", !antes);
+  });
+  li.addEventListener("dragleave", () => li.classList.remove("soltar-antes", "soltar-despues"));
+  li.addEventListener("drop", (ev) => {
+    if (arrastrandoClase !== s) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const desde = Number(ev.dataTransfer.getData("application/x-clase"));
+    const caja = li.getBoundingClientRect();
+    let hasta = j + (ev.clientY < caja.top + caja.height / 2 ? 0 : 1);
+    if (desde < hasta) hasta--;
+    moverClase(s, desde, hasta);
+  });
+
+  const nombre = crear("span", "nombre-clase", `${iSeccion + 1}.${j + 1} · ${c.titulo}`);
+  if (c.vista) {
+    const marca = crear("span", "marca-vista", "✓");
+    marca.title = traducir("editor.clase-vista");
+    nombre.prepend(marca);
+  }
+  const editar = botonSeccion("✎", "editor.editar-clase", () => abrirModalClase(s, j));
+  const eliminar = botonSeccion("✕", "editor.eliminar-clase", () => eliminarClase(s, j));
+  eliminar.classList.add("peligro");
+  li.append(asa, nombre, glifosClase(c), editar, eliminar);
+  return li;
+}
+let arrastrandoClase = null;
+
+function moverClase(s, desde, hasta) {
+  if (hasta < 0 || hasta >= s.clases.length || desde === hasta) return false;
+  const [c] = s.clases.splice(desde, 1);
+  s.clases.splice(hasta, 0, c);
+  marcarCambios(true);
+  pintarSecciones();
+  return true;
+}
+
+async function eliminarClase(s, j) {
+  if (!(await confirmar(traducir("editor.confirmar-eliminar-clase", { titulo: s.clases[j].titulo }), { aceptar: "editor.eliminar", peligro: true }))) return;
+  s.clases.splice(j, 1);
+  marcarCambios(true);
+  pintarSecciones();
+}
+
+function abrirModalClase(s, j) {
+  claseEditando = { seccion: s, indice: j };
+  const c = s.clases?.[j] || { titulo: "", bloques: [] };
+  const f = $("form-clase");
+  $("modal-clase-titulo").textContent = traducir(j >= 0 ? "editor.editar-clase" : "editor.nueva-clase");
+  f.titulo.value = c.titulo || "";
+  f.tituloEn.value = c.tituloEn || "";
+  f.vista.checked = !!c.vista;
+  bloquesEditando = (c.bloques || []).map((b) => ({ ...b }));
+  mostrarIdiomaClase("es");
+  mostrarModal($("modal-clase"));
+  f.titulo.focus();
+}
+
+// Campo de texto que se guarda en el bloque (en español o en inglés según la pestaña).
+function campoBloque(b, campo, { multilinea = false, tipo = "text", etiqueta, ayuda, requerido = false, alCambiar } = {}) {
+  const label = crear("label");
+  const nombre = idiomaClase === "en" && multilinea ? `${campo}En` : campo;
+  label.append(crear("span", "", traducir(etiqueta) + (nombre.endsWith("En") ? " (English)" : "")));
+  const input = document.createElement(multilinea ? "textarea" : "input");
+  if (!multilinea) input.type = tipo;
+  else {
+    input.rows = 6;
+    input.className = "mono";
+  }
+  if (nombre.endsWith("En")) input.lang = "en";
+  if (tipo === "number") {
+    input.min = "0";
+    input.step = "1";
+    input.inputMode = "numeric";
+  }
+  input.value = b[nombre] ?? "";
+  if (nombre.endsWith("En") && b[campo]) input.placeholder = b[campo].split("\n")[0];
+  input.required = requerido;
+  input.addEventListener("input", () => {
+    input.setCustomValidity("");
+    b[nombre] = tipo === "number" ? (input.value === "" ? "" : Number(input.value)) : input.value;
+    alCambiar?.(input.value);
+  });
+  label.append(input);
+  if (ayuda) label.append(ayuda);
+  return label;
+}
+
+function estadoEnlace(texto, ok) {
+  const p = crear("small", ok ? "enlace-ok" : "enlace-aviso", texto);
+  p.setAttribute("aria-live", "polite");
+  return p;
+}
+
+function pintarBloques() {
+  const lista = $("bloques-clase");
+  $("sin-bloques").hidden = bloquesEditando.length > 0;
+  lista.replaceChildren(
+    ...bloquesEditando.map((b, k) => {
+      const li = crear("li", `bloque-editor bloque-${b.tipo}`);
+      const cab = crear("div", "cabecera-bloque");
+      const glifo = crear("span", "glifo", TIPOS_BLOQUE[b.tipo].glifo);
+      glifo.setAttribute("aria-hidden", "true");
+      const titulo = crear("strong", "", traducir(`clase.tipo-${b.tipo}`));
+      const subir = botonSeccion("↑", "editor.subir-bloque", () => moverBloque(k, k - 1));
+      const bajar = botonSeccion("↓", "editor.bajar-bloque", () => moverBloque(k, k + 1));
+      const quitar = botonSeccion("✕", "editor.quitar-bloque", () => {
+        bloquesEditando.splice(k, 1);
+        pintarBloques();
+      });
+      quitar.classList.add("peligro");
+      subir.disabled = k === 0;
+      bajar.disabled = k === bloquesEditando.length - 1;
+      cab.append(glifo, titulo, crear("span", "espacio"), subir, bajar, quitar);
+      const cuerpo = crear("div", "cuerpo-bloque");
+
+      if (b.tipo === "video") {
+        const aviso = crear("div", "vista-previa-video");
+        const actualizar = (url) => {
+          const v = reconocerVideo(url);
+          aviso.replaceChildren();
+          if (!url.trim()) return;
+          if (v?.tipo === "youtube") {
+            const img = document.createElement("img");
+            img.src = `https://i.ytimg.com/vi/${v.src.split("/").pop()}/mqdefault.jpg`;
+            img.alt = "";
+            aviso.append(img);
+          }
+          aviso.append(
+            v ? estadoEnlace(traducir(`editor.video-${v.tipo}`), true) : estadoEnlace(traducir("editor.video-desconocido"), false)
+          );
+        };
+        const fila = crear("div", "fila-video");
+        fila.append(
+          campoBloque(b, "url", { tipo: "url", etiqueta: "editor.campo-video", requerido: true, alCambiar: actualizar }),
+          campoBloque(b, "minutos", { tipo: "number", etiqueta: "editor.campo-minutos" })
+        );
+        cuerpo.append(fila, aviso);
+        actualizar(b.url || "");
+      } else if (b.tipo === "presentacion") {
+        const modo = b.modo || (b.url && !b.diapositivas ? "enlace" : "escribir");
+        b.modo = modo;
+        const seg = crear("div", "segmentos-bloque");
+        seg.setAttribute("role", "radiogroup");
+        seg.setAttribute("aria-label", traducir("clase.tipo-presentacion"));
+        for (const m of ["escribir", "enlace"]) {
+          const op = crear("label", "segmento-bloque");
+          const radio = Object.assign(document.createElement("input"), { type: "radio", name: `modo-${k}`, value: m, checked: modo === m });
+          radio.addEventListener("change", () => {
+            b.modo = m;
+            pintarBloques();
+          });
+          op.append(radio, crear("span", "", traducir(`editor.presentacion-${m}`)));
+          seg.append(op);
+        }
+        cuerpo.append(seg);
+        if (modo === "escribir") {
+          const cuenta = crear("small", "ayuda");
+          const contar = (md) => (cuenta.textContent = traducir("editor.diapositivas-ayuda", { n: contarDiapositivas(md) }));
+          const campo = campoBloque(b, "diapositivas", { multilinea: true, etiqueta: "editor.campo-diapositivas", ayuda: cuenta, alCambiar: contar });
+          campo.querySelector("textarea").placeholder = traducir("editor.diapositivas-placeholder");
+          contar(campo.querySelector("textarea").value);
+          cuerpo.append(campo);
+        } else {
+          const aviso = crear("div", "");
+          const actualizar = (url) => {
+            const p = reconocerPresentacion(url);
+            aviso.replaceChildren(
+              url.trim() ? (p ? estadoEnlace(traducir(`editor.presentacion-${p.tipo}`), true) : estadoEnlace(traducir("editor.presentacion-desconocida"), false)) : ""
+            );
+          };
+          cuerpo.append(campoBloque(b, "url", { tipo: "url", etiqueta: "editor.campo-presentacion-url", requerido: true, alCambiar: actualizar }), aviso);
+          actualizar(b.url || "");
+        }
+      } else {
+        const campo = campoBloque(b, "texto", { multilinea: true, etiqueta: "editor.campo-texto", ayuda: crear("small", "ayuda", traducir("editor.markdown-ayuda")) });
+        cuerpo.append(campo);
+      }
+      li.append(cab, cuerpo);
+      return li;
+    })
+  );
+}
+
+function moverBloque(desde, hasta) {
+  if (hasta < 0 || hasta >= bloquesEditando.length) return;
+  const [b] = bloquesEditando.splice(desde, 1);
+  bloquesEditando.splice(hasta, 0, b);
+  pintarBloques();
+  $("bloques-clase").children[hasta]?.querySelectorAll(".boton-icono")[desde < hasta ? 1 : 0]?.focus();
+}
+
+document.querySelectorAll(".agregar-bloque").forEach((boton) =>
+  boton.addEventListener("click", () => {
+    bloquesEditando.push({ tipo: boton.dataset.tipo });
+    pintarBloques();
+    $("bloques-clase").lastElementChild?.querySelector("input, textarea")?.focus();
+  })
+);
+$("cancelar-clase").addEventListener("click", () => $("modal-clase").close());
+
+$("form-clase").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const titulo = f.titulo.value.trim();
+  if (!titulo) {
+    mostrarIdiomaClase("es");
+    f.titulo.reportValidity();
+    return;
+  }
+  // Los enlaces obligatorios (video, presentación por enlace) se revisan en la pestaña en español
+  if (idiomaClase !== "es") mostrarIdiomaClase("es");
+  for (const input of $("bloques-clase").querySelectorAll("input[required]")) {
+    if (!input.value.trim()) {
+      input.setCustomValidity(traducir("editor.falta-enlace"));
+      input.reportValidity();
+      return;
+    }
+  }
+  // Una presentación guarda solo su modo elegido; los bloques sin contenido no se guardan.
+  const bloques = bloquesEditando
+    .map((b) => {
+      const x = { ...b };
+      if (x.tipo === "presentacion") {
+        if (x.modo === "enlace") {
+          delete x.diapositivas;
+          delete x.diapositivasEn;
+        } else delete x.url;
+        delete x.modo;
+      }
+      for (const k of ["url", "texto", "textoEn", "diapositivas", "diapositivasEn"]) if (typeof x[k] === "string") x[k] = x[k].trim();
+      return x;
+    })
+    .filter((x) => (x.tipo === "texto" ? x.texto || x.textoEn : x.tipo === "video" ? x.url : x.url || x.diapositivas || x.diapositivasEn));
+
+  const { seccion, indice } = claseEditando;
+  seccion.clases = seccion.clases || [];
+  const anterior = seccion.clases[indice];
+  const c = {
+    ...anterior,
+    id: anterior?.id || idClaseNueva(titulo),
+    titulo,
+    tituloEn: f.tituloEn.value.trim(),
+    vista: f.vista.checked,
+    bloques,
+  };
+  if (indice >= 0) seccion.clases[indice] = c;
+  else seccion.clases.push(c);
+  seccionesAbiertas.add(seccion.id);
+  marcarCambios(true);
+  $("modal-clase").close();
+  pintarSecciones();
+});
 
 function moverSeccion(desde, hasta) {
   if (hasta < 0 || hasta >= secciones.length || desde === hasta) return false;
@@ -477,6 +833,10 @@ function abrirModalSeccion(i) {
   f.subtituloEn.value = s.subtituloEn || "";
   f.progreso.value = formatearProgreso(s.progreso);
   f.progreso.setCustomValidity("");
+  const conClases = s.clases?.length || 0;
+  $("campo-progreso-seccion").hidden = !!conClases;
+  $("nota-progreso-clases").hidden = !conClases;
+  $("nota-progreso-clases").textContent = conClases ? traducir("editor.progreso-por-clases", { n: formatearProgreso(progresoSeccion(s)) }) : "";
   mostrarIdiomaSeccion("es");
   mostrarModal($("modal-seccion"));
   f.titulo.focus();
@@ -497,7 +857,7 @@ $("form-seccion").progreso.addEventListener("input", (ev) => ev.target.setCustom
 $("form-seccion").addEventListener("submit", (ev) => {
   ev.preventDefault();
   const f = ev.target;
-  const progreso = leerProgreso(f.progreso.value);
+  const progreso = $("campo-progreso-seccion").hidden ? limitarProgreso(secciones[seccionEditando]?.progreso) : leerProgreso(f.progreso.value);
   if (progreso === null) {
     f.progreso.setCustomValidity(traducir("editor.progreso-invalido"));
     f.progreso.reportValidity();

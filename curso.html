@@ -20,14 +20,20 @@
     <section class="panel">
       <p id="descripcion"></p>
       <div class="barra"><div class="barra-relleno" id="barra"></div></div>
-      <p class="progreso-texto" id="progreso-texto"></p>
+      <p class="progreso-texto"><span id="progreso-texto"></span><span id="meta-clases" class="meta-clases"></span></p>
+      <div class="continuar" id="continuar" hidden></div>
       <div class="acciones" id="acciones"></div>
       <p><a class="ayuda" id="editar-curso" href="editor.html" data-i18n="curso.editar">✎ Editar este curso</a></p>
     </section>
 
     <section class="panel">
       <h2 data-i18n="curso.secciones">Secciones</h2>
-      <ul class="secciones" id="secciones"></ul>
+      <ol class="temario" id="secciones"></ol>
+      <p class="ayuda leyenda-tipos" id="leyenda-tipos" hidden>
+        <span><span class="glifo" aria-hidden="true">▶</span> <span data-i18n="clase.tipo-video">Video</span></span>
+        <span><span class="glifo" aria-hidden="true">▦</span> <span data-i18n="clase.tipo-presentacion">Presentación</span></span>
+        <span><span class="glifo" aria-hidden="true">¶</span> <span data-i18n="clase.tipo-texto">Texto</span></span>
+      </p>
     </section>
 
     <section class="panel">
