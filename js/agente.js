@@ -38,7 +38,16 @@
   const MAX_LECTURA = 30000; // caracteres por lectura; para archivos más largos Claude pide un rango de líneas
 
   // Archivos que el agente no puede tocar (él mismo y lo que necesita para funcionar).
-  const BLOQUEADOS = [/^js\/agente\.js$/, /^css\/agente\.css$/, /^js\/github\.js$/, /^js\/vendor\//];
+  // También el portero del sitio privado (worker/ y su configuración).
+  const BLOQUEADOS = [
+    /^js\/agente\.js$/,
+    /^css\/agente\.css$/,
+    /^js\/github\.js$/,
+    /^js\/vendor\//,
+    /^worker\//,
+    /^wrangler\.jsonc$/,
+    /^\.assetsignore$/,
+  ];
   const bloqueado = (ruta) => BLOQUEADOS.some((r) => r.test(ruta));
   const normalizar = (ruta) => String(ruta || "").trim().replace(/^\.?\//, "");
 

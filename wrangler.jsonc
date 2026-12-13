@@ -1,0 +1,21 @@
+// Publicación privada en Cloudflare (Workers con archivos estáticos).
+// El Worker (worker/index.js) corre antes de servir cualquier archivo y solo deja
+// pasar a quien entró por /entrar con la cuenta de GitHub de USUARIO_PERMITIDO.
+{
+  "name": "learn",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "USUARIO_PERMITIDO": "yasmany900324"
+  },
+  // GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET y CLAVE_SESION se cargan como "Secrets"
+  // en el panel de Cloudflare y nunca van en el repositorio.
+  "keep_vars": true,
+  "workers_dev": true,
+  "preview_urls": false
+}
