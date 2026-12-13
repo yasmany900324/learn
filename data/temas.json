@@ -1106,5 +1106,26 @@
       "authentication"
     ],
     "archivoEn": "conocimiento/en/ayuda-y-prevencion-de-errores.md"
+  },
+  {
+    "id": "entrevista-ingles",
+    "titulo": "Entrevista en inglés (Outlier)",
+    "tituloEn": "English interview (Outlier)",
+    "curso": "",
+    "etiquetas": [
+      "inglés",
+      "entrevista",
+      "preguntas y respuestas",
+      "outlier"
+    ],
+    "etiquetasEn": [
+      "english",
+      "interview",
+      "q&a",
+      "outlier"
+    ],
+    "conexiones": [],
+    "archivo": "conocimiento/entrevista-ingles.md",
+    "archivoEn": "conocimiento/en/entrevista-ingles.md"
   }
 ]
