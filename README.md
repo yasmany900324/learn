@@ -4,7 +4,31 @@ Sitio hecho con HTML, CSS y JavaScript puro para organizar los cursos que estoy 
 
 ## Cómo verlo
 
-Publicado con GitHub Pages. Para verlo en tu computadora, ábrelo con un servidor local (por ejemplo, Live Server en VS Code): los datos se cargan con `fetch` y con doble clic no funcionan.
+El sitio es **privado**: se publica en Cloudflare y solo lo puede ver la cuenta de GitHub `yasmany900324`. Cualquier otra persona, en cualquier dirección del sitio, ve únicamente la página «Este sitio es privado». Para verlo en tu computadora, ábrelo con un servidor local (por ejemplo, Live Server en VS Code): los datos se cargan con `fetch` y con doble clic no funcionan.
+
+## Sitio privado (Cloudflare)
+
+`worker/index.js` es un portero que corre en Cloudflare antes de servir cualquier archivo (páginas, JSON, apuntes e imágenes):
+
+- Sin sesión, todo devuelve la página «Este sitio es privado», sin botones ni formulario.
+- **`/entrar`** es la entrada oculta. GitHub confirma que eres tú y el navegador guarda una cookie firmada que dura unos 6 meses. En un equipo nuevo, abre `/entrar` una vez.
+- **`/salir`** cierra la sesión en ese navegador.
+- Para cerrar la sesión en todos los equipos, cambia el secreto `CLAVE_SESION` en Cloudflare.
+
+La configuración está en `wrangler.jsonc`. `.assetsignore` deja fuera del sitio el Worker, la configuración y este README.
+
+### Configuración (una sola vez)
+
+1. **OAuth App de GitHub.** En GitHub, ve a Settings → Developer settings → OAuth Apps → New OAuth App. Usa como *Homepage URL* la dirección del Worker y como *Authorization callback URL* esa misma dirección seguida de `/entrar/vuelta` (por ejemplo `https://learn.TU-SUBDOMINIO.workers.dev/entrar/vuelta`). Copia el *Client ID* y genera un *Client secret*.
+2. **Cloudflare.** Crea una cuenta gratis y entra a Workers & Pages → Create → Import a repository. Conecta GitHub, dale acceso solo a este repositorio y elige la rama `main`. No hace falta comando de build, porque Cloudflare usa `wrangler.jsonc`.
+3. **Secretos.** En el Worker, ve a Settings → Variables and Secrets y agrega como *Secret*:
+   - `GITHUB_CLIENT_ID`: el Client ID.
+   - `GITHUB_CLIENT_SECRET`: el Client secret.
+   - `CLAVE_SESION`: un texto largo y aleatorio (por ejemplo, la salida de `openssl rand -base64 48`).
+4. **Prueba.** Abre la dirección del Worker en una ventana privada: debe decir «Este sitio es privado». Luego abre `/entrar` y debería llevarte al sitio.
+5. **Cierra lo público.** En el repositorio de GitHub, ve a Settings → Pages y apaga GitHub Pages. Después, en Settings → General → Danger Zone, cambia la visibilidad a **Private**. Cloudflare sigue publicando cada commit en `main`, también los que hacen el editor y el chat.
+
+El token de GitHub del editor sigue funcionando con el repositorio privado, porque es un token fine-grained solo para este repositorio.
 
 ## Editor (agregar y modificar contenido desde la página)
 
@@ -56,6 +80,8 @@ js/comun.js       Funciones compartidas
 js/inicio.js      Lógica de la página de inicio
 js/curso.js       Lógica de la página de curso
 cursos/           Una carpeta por curso con tus ejercicios
+worker/index.js   Portero del sitio privado en Cloudflare
+wrangler.jsonc    Configuración de Cloudflare
 conocimiento.html Mapa "What I Know" con apuntes y chat
 conocimiento/     Apuntes en Markdown, uno por tema
 js/conocimiento.js El mapa de nodos (sin librerías)
