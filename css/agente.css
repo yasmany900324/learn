@@ -89,6 +89,7 @@
 .agente-claves[hidden], .agente-fila-clave[hidden] { display: none; }
 .agente-fila-clave { display: flex; flex-direction: column; gap: 6px; }
 .agente-ayuda { font-size: 0.85rem; color: var(--agente-suave); }
+.agente-obtener { align-self: flex-start; font-size: 0.85rem; font-weight: 600; color: var(--agente-primario); }
 .agente-fila { display: flex; gap: 6px; }
 .agente-fila input {
   flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--agente-borde); border-radius: 8px; font: inherit;

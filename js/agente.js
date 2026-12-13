@@ -27,6 +27,11 @@
   const MAX_VIEJO = 1500; // caracteres que se conservan de resultados y entradas de turnos anteriores
   const AVISO_GASTO = 1; // USD por mensaje a partir de los que se muestra un aviso
   const CLAVE_API = "anthropic-api-key";
+  // Dónde se crean las credenciales. El enlace de GitHub abre el formulario del token
+  // fine-grained ya con nombre, vencimiento de 90 días y Contents: Read and write.
+  const URL_CLAVE_API = "https://platform.claude.com/keys/api-keys";
+  const URL_TOKEN_GITHUB =
+    "https://github.com/settings/personal-access-tokens/new?name=learn&description=Editor%20y%20panel%20Claude%20del%20sitio%20learn&expires_in=90&contents=write";
   const CLAVE_HISTORIAL = "agente:historial";
   const CLAVE_ULTIMO = "agente:ultimo-commit";
   const CLAVE_ABIERTO = "agente:abierto";
@@ -63,10 +68,12 @@
       <div class="agente-claves" hidden>
         <label class="agente-fila-clave" data-que="api">
           <span class="agente-ayuda agente-texto-clave"></span>
+          <a class="agente-obtener agente-obtener-clave" target="_blank" rel="noopener"></a>
           <span class="agente-fila"><input type="password" placeholder="sk-ant-..." autocomplete="off" /><button type="button"></button></span>
         </label>
         <label class="agente-fila-clave" data-que="github">
           <span class="agente-ayuda agente-texto-token"></span>
+          <a class="agente-obtener agente-obtener-token" target="_blank" rel="noopener"></a>
           <span class="agente-fila"><input type="password" placeholder="github_pat_..." autocomplete="off" /><button type="button"></button></span>
         </label>
         <p class="agente-error" hidden></p>
@@ -108,6 +115,10 @@
   deshacer.textContent = traducir("agente.deshacer");
   $(".agente-texto-clave").textContent = traducir("agente.falta-clave");
   $(".agente-texto-token").textContent = traducir("agente.falta-token");
+  $(".agente-obtener-clave").href = URL_CLAVE_API;
+  $(".agente-obtener-clave").textContent = traducir("agente.obtener-clave");
+  $(".agente-obtener-token").href = URL_TOKEN_GITHUB;
+  $(".agente-obtener-token").textContent = traducir("agente.obtener-token");
   raiz.querySelectorAll(".agente-fila button").forEach((b) => (b.textContent = traducir("agente.guardar")));
   entrada.placeholder = traducir("agente.placeholder");
   enviar.textContent = traducir("agente.enviar");

@@ -206,7 +206,7 @@ const TEXTOS = {
     "chat.nueva": "Nueva conversación",
     "chat.clave-ayuda":
       "Para chatear, pega tu clave de API de Anthropic. Se guarda solo en este navegador, " +
-      'nunca en el código ni en GitHub. Créala en <a href="https://platform.claude.com/settings/keys" ' +
+      'nunca en el código ni en GitHub. Créala en <a href="https://platform.claude.com/keys/api-keys" ' +
       'target="_blank" rel="noopener">platform.claude.com</a>.',
     "chat.guardar": "Guardar",
     "chat.pregunta": "Ej.: ¿Cuándo conviene usar esto? Dame un ejercicio.",
@@ -227,7 +227,7 @@ const TEXTOS = {
     "editor.conectar-texto":
       "Para guardar cambios, la página necesita un token de GitHub. Se guarda <strong>solo en este navegador</strong>, nunca en el código.",
     "editor.paso1":
-      'Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.',
+      'Abre <a href="https://github.com/settings/personal-access-tokens/new?name=learn&amp;description=Editor%20y%20panel%20Claude%20del%20sitio%20learn&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">GitHub → Fine-grained token nuevo</a>.',
     "editor.paso2": "Ponle un nombre y una <strong>fecha de vencimiento</strong> (por ejemplo, 90 días).",
     "editor.paso3":
       'En <strong>Repository access</strong> elige <em>Only select repositories</em> y marca solo <code id="nombre-repo"></code>.',
@@ -421,6 +421,8 @@ const TEXTOS = {
     "agente.falta-clave": "Pega tu clave de API de Anthropic. Se guarda solo en este navegador.",
     "agente.falta-token":
       "Pega tu token de GitHub (el mismo del editor, con permiso Contents: Read and write). Se guarda solo en este navegador.",
+    "agente.obtener-clave": "Crear una clave en platform.claude.com ↗",
+    "agente.obtener-token": "Crear el token en GitHub ↗ (en Repository access marca solo learn)",
     "agente.guardar": "Guardar",
     "agente.quitar-claves": "Quitar mis claves de este navegador",
     "agente.listando": "Revisando los archivos del sitio…",
@@ -663,7 +665,7 @@ const TEXTOS = {
     "chat.nueva": "New conversation",
     "chat.clave-ayuda":
       "To chat, paste your Anthropic API key. It's stored only in this browser, " +
-      'never in the code or on GitHub. Create one at <a href="https://platform.claude.com/settings/keys" ' +
+      'never in the code or on GitHub. Create one at <a href="https://platform.claude.com/keys/api-keys" ' +
       'target="_blank" rel="noopener">platform.claude.com</a>.',
     "chat.guardar": "Save",
     "chat.pregunta": "E.g.: When should I use this? Give me an exercise.",
@@ -684,7 +686,7 @@ const TEXTOS = {
     "editor.conectar-texto":
       "To save changes, the page needs a GitHub token. It's stored <strong>only in this browser</strong>, never in the code.",
     "editor.paso1":
-      'Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.',
+      'Open <a href="https://github.com/settings/personal-access-tokens/new?name=learn&amp;description=Editor%20y%20panel%20Claude%20del%20sitio%20learn&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.',
     "editor.paso2": "Give it a name and an <strong>expiration date</strong> (for example, 90 days).",
     "editor.paso3":
       'Under <strong>Repository access</strong> choose <em>Only select repositories</em> and select only <code id="nombre-repo"></code>.',
@@ -878,6 +880,8 @@ const TEXTOS = {
     "agente.falta-clave": "Paste your Anthropic API key. It's stored only in this browser.",
     "agente.falta-token":
       "Paste your GitHub token (the same one as the editor, with Contents: Read and write). It's stored only in this browser.",
+    "agente.obtener-clave": "Create a key at platform.claude.com ↗",
+    "agente.obtener-token": "Create the token on GitHub ↗ (under Repository access pick only learn)",
     "agente.guardar": "Save",
     "agente.quitar-claves": "Remove my keys from this browser",
     "agente.listando": "Looking through the site's files…",
